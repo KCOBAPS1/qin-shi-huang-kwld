@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';"></script>
   <style>
     :root {
       --palace-bg: #1B0F0D;
@@ -877,7 +878,25 @@
     .detail-item strong { display: block; margin-bottom: 4px; color: #6E1010; font-family: var(--serif); }
     .detail-item p { margin: 0; font-size: 14px; line-height: 1.6; }
 
-    /* ===== W1-W6 Interactive Teaching Modules ===== */
+    /* ===== W1-W6 Interactive Teaching Modules (Museum Edition) ===== */
+    .ic-svg {
+      width: 15px;
+      height: 15px;
+      vertical-align: -2px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .seal-inline {
+      display: inline-block;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 0 5px;
+      font-family: var(--serif);
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.35;
+      letter-spacing: 0.5px;
+    }
     .w-interactive {
       background: #FFFDF7;
       border: 1.5px solid var(--gold);
@@ -891,23 +910,45 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    /* W1 Map */
+    /* W1 Cartographic Map */
     .map-stage-wrap {
-      background: linear-gradient(180deg, #F6E6C2, #E9D3A3);
-      border: 1.5px solid #B88A34;
+      background: #23120E;
+      border: 2px solid var(--gold);
       border-radius: 10px;
       padding: 8px;
       position: relative;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
+    }
+    .map-svg-box {
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 164, 58, 0.65);
+      background: #D9C398;
     }
     .map-caption {
       margin-top: 8px;
-      background: #3D1210;
+      background: linear-gradient(90deg, #35100E, #4E1613, #35100E);
       color: #FCE8A6;
       border: 1px solid var(--gold);
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 9px 13px;
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+    @keyframes marchDash {
+      from { stroke-dashoffset: 360; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseRing {
+      0% { r: 6; opacity: 0.95; stroke-width: 3.5; }
+      100% { r: 28; opacity: 0; stroke-width: 0.8; }
+    }
+    .campaign-arrow-anim {
+      stroke-dasharray: 360;
+      animation: marchDash 0.95s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+    .pulse-ring-anim {
+      animation: pulseRing 1.35s ease-out infinite;
     }
     .step-chip {
       background: #FFF9EB;
@@ -995,31 +1036,56 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
-    /* W4 3D Great Wall */
+    /* W4 WebGL Three.js 3D Great Wall */
     .gw-layout {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.48fr 1fr;
       gap: 12px;
       align-items: stretch;
     }
-    @media (max-width: 680px) { .gw-layout { grid-template-columns: 1fr; } }
-    #gwCanvas {
-      width: 100%;
-      height: 260px;
-      display: block;
+    @media (max-width: 720px) { .gw-layout { grid-template-columns: 1fr; } }
+    .gw-viewport-wrap {
+      position: relative;
       border-radius: 10px;
-      border: 2px solid #9E6B12;
-      background: linear-gradient(180deg, #2D1815 0%, #5B3126 52%, #8C6239 100%);
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      background: #22130F;
+      min-height: 295px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    #gw3dMount {
+      width: 100%;
+      height: 295px;
+      display: block;
       touch-action: none;
       cursor: grab;
     }
-    #gwCanvas:active { cursor: grabbing; }
-    .gw-stats {
-      background: linear-gradient(180deg, #331311, #1F0B0A);
+    #gw3dMount:active { cursor: grabbing; }
+    .gw-hud-overlay {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 11.5px;
       color: #FCE8A6;
-      border: 1.5px solid var(--gold);
+    }
+    .gw-hud-pill {
+      background: rgba(24, 10, 8, 0.78);
+      border: 1px solid rgba(212, 164, 58, 0.55);
+      border-radius: 999px;
+      padding: 3px 10px;
+      pointer-events: auto;
+    }
+    .gw-stats {
+      background: linear-gradient(180deg, #331311, #1A0908);
+      color: #FCE8A6;
+      border: 2px solid var(--gold);
       border-radius: 10px;
-      padding: 12px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -1033,59 +1099,101 @@
       padding-bottom: 5px;
       font-size: 13px;
     }
-    .gw-stat-row strong { font-size: 17px; color: #F0C964; font-family: var(--serif); }
+    .gw-stat-row strong { font-size: 16.5px; color: #F0C964; font-family: var(--serif); }
+    .gw-progress-track {
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 164, 58, 0.35);
+    }
+    .gw-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #C48B22, #F0C964, #DC2626);
+      transition: width 0.35s ease;
+    }
     .gw-verdict {
-      background: rgba(212, 164, 58, 0.16);
+      background: rgba(212, 164, 58, 0.14);
       border: 1px solid rgba(240, 201, 100, 0.45);
       border-radius: 8px;
-      padding: 8px;
+      padding: 9px;
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: #FFF4D4;
     }
-    /* W5 & W6 8-Page Illustrated Storybook */
+    /* W5 & W6 Gongbi Illustrated 7-Page Storybook */
     .storybook-frame {
-      background: linear-gradient(180deg, #FFFBF0, #F5E6C4);
-      border: 2px solid #B88A34;
+      background: linear-gradient(180deg, #21100D, #FFFBF0 48%, #F5E6C4 100%);
+      border: 2px solid var(--gold);
       border-radius: 12px;
       overflow: hidden;
+      box-shadow: 0 8px 24px rgba(31, 14, 10, 0.22);
     }
-    .story-art {
+    .story-art-wrap {
+      position: relative;
       width: 100%;
-      height: 175px;
+      aspect-ratio: 16 / 9;
+      background: #1B0E0B;
+      border-bottom: 2.5px solid var(--gold);
+      overflow: hidden;
+    }
+    .story-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      border-bottom: 2px solid var(--gold);
+      animation: storyFadeIn 0.38s ease-out;
+    }
+    @keyframes storyFadeIn {
+      from { opacity: 0.25; transform: scale(1.015); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .story-art-caption {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(24, 10, 8, 0.82);
+      color: #FCE8A6;
+      border: 1px solid rgba(240, 201, 100, 0.65);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: var(--serif);
+      font-size: 12px;
+      letter-spacing: 1.5px;
     }
     .story-body {
-      padding: 14px;
+      padding: 15px 16px;
+      background: linear-gradient(180deg, #FFFBF0, #F5E6C4);
     }
     .story-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       gap: 8px;
     }
     .story-page-badge {
       background: var(--imperial);
       color: #FCE8A6;
       border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 2px 10px;
+      border-radius: 6px;
+      padding: 3px 11px;
       font-size: 12px;
       font-weight: 800;
+      font-family: var(--serif);
+      letter-spacing: 1px;
     }
     .story-title {
       font-family: var(--serif);
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 900;
       color: #5C0D0D;
       margin: 0 0 6px;
     }
     .story-text {
-      margin: 0 0 12px;
+      margin: 0 0 13px;
       font-size: 14.5px;
-      line-height: 1.7;
+      line-height: 1.75;
       color: var(--ink);
     }
     .story-nav {
@@ -1094,25 +1202,26 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      border-top: 1px dashed rgba(184, 138, 52, 0.5);
+      border-top: 1px dashed rgba(184, 138, 52, 0.55);
       padding-top: 10px;
     }
     .story-dots {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
     }
     .story-dot {
-      width: 9px; height: 9px;
+      width: 10px; height: 10px;
       border-radius: 50%;
       background: #D9BE8B;
-      border: none;
+      border: 1px solid #A88442;
       padding: 0;
       cursor: pointer;
     }
     .story-dot.active {
       background: var(--imperial);
-      transform: scale(1.3);
+      border-color: var(--gold);
+      transform: scale(1.25);
     }
   </style>
 </head>
@@ -1120,17 +1229,17 @@
 
   <!-- ===== 1. Top Discover Ticker ===== -->
   <div id="discoverBar" class="discover-bar">
-    <span class="discover-badge">🔍 Discover 歷史與生活</span>
+    <span class="discover-badge">咸陽博物・歷史與生活</span>
     <div class="ticker-viewport">
       <div id="tickerTrack" class="ticker-track"></div>
     </div>
     <div class="ticker-controls">
-      <button id="btnTickerPause" class="ticker-btn" type="button">⏸ 暫停</button>
-      <button id="btnTickerDetail" class="ticker-btn" type="button">📖 詳情</button>
-      <button id="btnTickerHide" class="ticker-btn" type="button">✕ 隱藏</button>
+      <button id="btnTickerPause" class="ticker-btn" type="button">暫停</button>
+      <button id="btnTickerDetail" class="ticker-btn" type="button">詳情</button>
+      <button id="btnTickerHide" class="ticker-btn" type="button">隱藏</button>
     </div>
   </div>
-  <button id="btnTickerRestore" class="discover-restore-btn" type="button">🔍 顯示 Discover</button>
+  <button id="btnTickerRestore" class="discover-restore-btn" type="button">展開歷史與生活</button>
 
   <!-- ===== 2. Header ===== -->
   <header class="app-header">
@@ -1142,19 +1251,19 @@
       </div>
     </div>
     <div class="header-actions">
-      <button id="btnToggleBgm" class="header-pill" type="button" title="開關中國傳統古箏背景音樂">🔇 絲竹配樂：關</button>
-      <button id="btnOpenDirectory" class="header-pill gold" type="button">📋 KWLD 精選目錄</button>
-      <button id="btnIdentitySwitcher" class="header-pill" type="button">👤 請選擇班別學號 ▾</button>
+      <button id="btnToggleBgm" class="header-pill" type="button" title="開關中國傳統古箏背景音樂">絲竹配樂：關</button>
+      <button id="btnOpenDirectory" class="header-pill gold" type="button">KWLD 精選目錄</button>
+      <button id="btnIdentitySwitcher" class="header-pill" type="button">請選擇班別學號 ▾</button>
       <input type="hidden" id="studentName" value="" />
     </div>
   </header>
 
   <!-- ===== 3. Top Master KWLD Stage Switcher ===== -->
   <nav class="stage-bar" aria-label="KWLD 四階段切換">
-    <button class="stage-pill active" data-stage="K" type="button">💡 K 我已知 <span class="stage-tick">✓</span></button>
-    <button class="stage-pill" data-stage="W" type="button">❓ W 我想知 <span class="stage-tick">✓</span></button>
-    <button class="stage-pill" data-stage="L" type="button">🎓 L 我學會 <span class="stage-tick">✓</span></button>
-    <button class="stage-pill" data-stage="D" type="button">🔍 D 我發現 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill active" data-stage="K" type="button"><span class="seal-inline">K</span> 我已知 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="W" type="button"><span class="seal-inline">W</span> 我想知 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="L" type="button"><span class="seal-inline">L</span> 我學會 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="D" type="button"><span class="seal-inline">D</span> 我發現 <span class="stage-tick">✓</span></button>
   </nav>
 
   <!-- ===== 4. Main Shell (Avatar + Strictly Isolated KWLD Stage Workspace) ===== -->
@@ -1170,14 +1279,14 @@
       </div>
       <div class="speech-bubble">
         <div class="role-label">
-          <span id="avatarRoleLabel">👑 秦始皇（嬴政）</span>
+          <span id="avatarRoleLabel">秦始皇（嬴政）</span>
           <span id="audioSourceTag" style="font-weight:600;color:#92400E;">Cantonese.ai</span>
         </div>
         <div id="avatarWrittenText">各位同學好！朕就是中國第一位皇帝——秦始皇嬴政。請先登入班別學號，一起展開歷史探究之旅！</div>
       </div>
       <div class="audio-toolbar">
-        <button id="btnReplayAudio" class="btn btn-gold flex-1" type="button">🔊 重聽語音</button>
-        <button id="btnStopAudio" class="btn btn-outline" type="button">⏹ 停聲</button>
+        <button id="btnReplayAudio" class="btn btn-gold flex-1" type="button">重聽語音</button>
+        <button id="btnStopAudio" class="btn btn-outline" type="button">停止朗讀</button>
       </div>
     </aside>
 
@@ -1187,7 +1296,7 @@
       <div id="panel-K" class="stage-panel active" data-stage="K">
         <div class="stage-header">
           <span class="stage-tag" style="background:var(--k-color);">K 階段・課前喚醒舊知</span>
-          <h2>💡 我已知：認識中國五千年歷史長河</h2>
+          <h2>我已知：認識中國五千年歷史長河</h2>
           <p>在認識新朝代之前，先熱身回顧「傳說時代」、「朝代」、《朝代歌》與其他朝代的歷史名人！</p>
         </div>
 
@@ -1213,13 +1322,13 @@
           </div>
         </div>
 
-        <div style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:12px;padding:14px;">
-          <label for="inputK" style="display:block;font-weight:800;margin-bottom:8px;color:#115E59;">
-            ✍️ K 打卡：分享你已經知道的中國歷史、朝代歌或古代名人（支援廣東話語音）
+        <div style="background:#F4F7F2;border:1.5px solid #96BBAE;border-radius:12px;padding:14px;">
+          <label for="inputK" style="display:block;font-weight:800;margin-bottom:8px;color:#16483E;">
+            K 打卡：分享你已經知道的中國歷史、朝代歌或古代名人（支援廣東話語音）
           </label>
           <div class="input-row">
             <input id="inputK" class="text-input" type="text" placeholder="例如：我知道中國歷史有五千年，仲聽過《朝代歌》或者鄭和下西洋……" />
-            <button id="btnVoiceK" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
+            <button id="btnVoiceK" class="btn btn-voice" type="button" title="廣東話語音輸入">語音</button>
             <button id="btnSendK" class="btn btn-primary" style="background:var(--k-color);" type="button">提交 K 打卡</button>
           </div>
         </div>
@@ -1231,8 +1340,8 @@
       <div id="panel-W" class="stage-panel" data-stage="W">
         <div class="stage-header">
           <span class="stage-tag" style="background:var(--w-color);">W 階段・探索提問與六大互動活動</span>
-          <h2>❓ 我想知：穿越秦朝六大探究場景</h2>
-          <p>點選左側六大主題了解史實，再運用「六何法」向秦始皇發問！</p>
+          <h2>我想知：穿越秦朝六大探究場景</h2>
+          <p>點選左側六大主題體驗互動場景，再運用「六何法」向秦始皇發問！</p>
         </div>
 
         <div class="w-layout">
@@ -1240,26 +1349,26 @@
           <div id="wSceneBox" class="w-scene-box"></div>
         </div>
 
-        <div style="margin-bottom:6px;font-size:13px;font-weight:800;color:#92400E;">💡 六何法提問快捷鍵：</div>
+        <div style="margin-bottom:6px;font-size:13px;font-weight:800;color:#6E1010;">六何法提問快捷鍵：</div>
         <div class="sixw-chips" id="sixWChips">
           <button class="helper-chip" data-prefix="點解秦始皇要" type="button">點解…</button>
           <button class="helper-chip" data-prefix="點樣可以" type="button">點樣…</button>
           <button class="helper-chip" data-prefix="如果當時冇" type="button">如果…</button>
           <button class="helper-chip" data-prefix="邊啲書喺焚書坑儒入面" type="button">邊啲…</button>
           <button class="helper-chip" data-prefix="咩係" type="button">咩係…</button>
-          <button class="helper-chip" data-prefix="你覺得自己係好皇帝定壞皇帝？" type="button">⚖️ 好定壞皇帝？</button>
+          <button class="helper-chip" data-prefix="你覺得自己係好皇帝定壞皇帝？" type="button">評價：功大於過定過大於功？</button>
         </div>
 
         <div id="wChatBox" class="chat-box">
           <div class="msg ai">
-            <div class="msg-meta">👑 秦始皇</div>
+            <div class="msg-meta">秦始皇</div>
             點選左邊六大主題，或者直接打字／講廣東話問朕啦！
           </div>
         </div>
 
         <div class="input-row">
           <input id="inputW" class="text-input" type="text" placeholder="向秦始皇發問（例如：點解馬車車輪闊度要一樣？）" />
-          <button id="btnVoiceW" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
+          <button id="btnVoiceW" class="btn btn-voice" type="button" title="廣東話語音輸入">語音</button>
           <button id="btnSendW" class="btn btn-primary" type="button">發問</button>
         </div>
       </div>
@@ -1268,25 +1377,25 @@
       <div id="panel-L" class="stage-panel" data-stage="L">
         <div class="stage-header">
           <span class="stage-tag" style="background:var(--l-color);">L 階段・課後自由總結／歷史小法官</span>
-          <h2>🎓 我學會：多角度評價秦始皇的功與過</h2>
+          <h2>我學會：多角度評價秦始皇的功與過</h2>
           <p>秦始皇就像一枚硬幣有正反兩面。請寫下或說出你的總結，AI 歷史小評審會即時給予鼓勵與點評！</p>
         </div>
 
-        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#1E40AF;">🎭 選擇一個思考角度（可點擊帶入開頭）：</div>
+        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#1F3C6E;">選擇一個思考角度（可點擊帶入開頭）：</div>
         <div class="idea-chips" id="lRoleChips">
-          <button class="helper-chip" data-text="我學會了秦始皇像硬幣有兩面，正面功績是……但反面過失是……" type="button">⚖️ 歷史小法官</button>
-          <button class="helper-chip" data-text="如果我是當時的商人，我覺得秦始皇統一貨幣、文字和道路後……" type="button">💰 秦朝商人</button>
-          <button class="helper-chip" data-text="如果我是當時的讀書人，面對焚書坑儒，我會覺得……" type="button">📜 當時讀書人</button>
-          <button class="helper-chip" data-text="如果我是被徵召去修築萬里長城的民工，我的感受是……" type="button">🧱 長城民工</button>
+          <button class="helper-chip" data-text="我學會了秦始皇像硬幣有兩面，正面功績是……但反面過失是……" type="button">歷史小法官</button>
+          <button class="helper-chip" data-text="如果我是當時的商人，我覺得秦始皇統一貨幣、文字和道路後……" type="button">秦朝商人視角</button>
+          <button class="helper-chip" data-text="如果我是當時的讀書人，面對焚書坑儒，我會覺得……" type="button">當時讀書人視角</button>
+          <button class="helper-chip" data-text="如果我是被徵召去修築萬里長城的民工，我的感受是……" type="button">長城民工視角</button>
         </div>
 
         <textarea id="inputL" class="textarea-input" placeholder="自由總結你今日學到的歷史知識，或者從「國家長遠發展」與「當時人民生活」兩個角度評價秦始皇……"></textarea>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button id="btnVoiceL" class="btn btn-voice" type="button">🎤 粵語口述總結</button>
-          <button id="btnSendL" class="btn btn-primary flex-1" style="background:var(--l-color);" type="button">📤 提交給 AI 歷史小評審</button>
+          <button id="btnVoiceL" class="btn btn-voice" type="button">粵語口述總結</button>
+          <button id="btnSendL" class="btn btn-primary flex-1" style="background:var(--l-color);" type="button">提交給 AI 歷史小評審</button>
         </div>
 
-        <div style="margin-top:16px;font-weight:800;font-size:14px;color:#1E40AF;">📒 我的 L 總結紀錄</div>
+        <div style="margin-top:16px;font-weight:800;font-size:14px;color:#1F3C6E;">我的 L 總結紀錄</div>
         <div id="historyL" class="history-list"></div>
       </div>
 
@@ -1294,21 +1403,21 @@
       <div id="panel-D" class="stage-panel" data-stage="D">
         <div class="stage-header">
           <span class="stage-tag" style="background:var(--d-color);">D 階段・課後生活歷史小偵探</span>
-          <h2>🔍 我發現：藏在現代生活裡的秦朝智慧</h2>
-          <p>原來秦朝的標準化一直影響我們今天的生活！分享你的生活發現，提交後會即時登上頂部「Discover 跑馬燈」！</p>
+          <h2>我發現：藏在現代生活裡的秦朝智慧</h2>
+          <p>原來秦朝的標準化一直影響我們今天的生活！分享你的生活發現，提交後會即時登上頂部「歷史與生活跑馬燈」！</p>
         </div>
 
-        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#5B21B6;">✨ 快速靈感提示：</div>
+        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#5D2A6E;">快速靈感提示：</div>
         <div class="idea-chips" id="dIdeaChips">
-          <button class="helper-chip" data-text="我發現現代的錢幣和購物付款方式跟秦朝統一貨幣一樣，原來" type="button">🪙 錢幣與購物</button>
-          <button class="helper-chip" data-text="我發現去街市買菜或看尺子和秤時，統一度量衡令我們" type="button">📏 生活中的尺與秤</button>
-          <button class="helper-chip" data-text="我發現今天的漢字書法或招牌文字，原來跟秦朝統一文字有關：" type="button">✍️ 文字與書法</button>
+          <button class="helper-chip" data-text="我發現現代的錢幣和購物付款方式跟秦朝統一貨幣一樣，原來" type="button">錢幣與購物</button>
+          <button class="helper-chip" data-text="我發現去街市買菜或看尺子和秤時，統一度量衡令我們" type="button">生活中的尺與秤</button>
+          <button class="helper-chip" data-text="我發現今天的漢字書法或招牌文字，原來跟秦朝統一文字有關：" type="button">文字與書法</button>
         </div>
 
         <div class="input-row">
           <input id="inputD" class="text-input" type="text" placeholder="寫下你在生活中發現的秦朝痕跡（例如古錢、量度工具、文字、公路……）" />
-          <button id="btnVoiceD" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
-          <button id="btnSendD" class="btn btn-primary" style="background:var(--d-color);" type="button">🚀 發表並登上跑馬燈</button>
+          <button id="btnVoiceD" class="btn btn-voice" type="button" title="廣東話語音輸入">語音</button>
+          <button id="btnSendD" class="btn btn-primary" style="background:var(--d-color);" type="button">發表並登上跑馬燈</button>
         </div>
 
         <div id="historyD" class="history-list"></div>
@@ -1325,7 +1434,7 @@
           <img src="avatar_close.jpg" alt="秦始皇頭像" />
           <div>
             <div style="font-size:12px;color:#FDE68A;font-weight:700;">AI × KWLD 教學數字人</div>
-            <div style="font-size:20px;font-weight:900;">秦始皇（嬴政）</div>
+            <div style="font-size:20px;font-weight:900;font-family:var(--serif);">秦始皇（嬴政）</div>
           </div>
         </div>
         <p style="margin:0;font-size:13.5px;line-height:1.55;color:#FEF3C7;">
@@ -1348,7 +1457,7 @@
         </div>
 
         <button id="btnConfirmLogin" class="btn btn-gold" style="padding:12px;font-size:16px;" type="button">
-          👑 確認身份，進入秦朝課堂
+          確認身份，進入秦朝課堂
         </button>
         <button id="btnCloseIntroOnly" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#FEF3C7;border-color:rgba(254,243,199,0.35);display:none;" type="button">
           返回課堂
@@ -1359,24 +1468,24 @@
       <div class="intro-right">
         <div class="praise-bar">
           <div class="praise-top">
-            <span class="praise-title">🏆 全班認真參與表揚榜</span>
+            <span class="praise-title">全班認真參與表揚榜</span>
             <span id="praiseTotalBadge" class="praise-total">全班累計 0 則提問／分享</span>
           </div>
           <div class="praise-counts">
-            <div class="praise-cell">💡 K 我已知<span id="statK">0</span></div>
-            <div class="praise-cell">❓ W 我想知<span id="statW">0</span></div>
-            <div class="praise-cell">🎓 L 我學會<span id="statL">0</span></div>
-            <div class="praise-cell">🔍 D 我發現<span id="statD">0</span></div>
+            <div class="praise-cell">K 我已知<span id="statK">0</span></div>
+            <div class="praise-cell">W 我想知<span id="statW">0</span></div>
+            <div class="praise-cell">L 我學會<span id="statL">0</span></div>
+            <div class="praise-cell">D 我發現<span id="statD">0</span></div>
           </div>
         </div>
 
         <div>
-          <div style="font-size:15px;font-weight:900;margin-bottom:8px;color:var(--imperial);">📋 四分類 KWLD 精選目錄（點擊卡片直接跳轉該階段）</div>
+          <div style="font-size:15px;font-weight:900;margin-bottom:8px;color:var(--imperial);font-family:var(--serif);">四分類 KWLD 精選目錄（點擊卡片直接跳轉該階段）</div>
           <div class="dir-tabs" id="dirTabs">
-            <button class="dir-tab active" data-cat="K" type="button">💡 K 我已知</button>
-            <button class="dir-tab" data-cat="W" type="button">❓ W 我想知</button>
-            <button class="dir-tab" data-cat="L" type="button">🎓 L 我學會</button>
-            <button class="dir-tab" data-cat="D" type="button">🔍 D 我發現</button>
+            <button class="dir-tab active" data-cat="K" type="button">K 我已知</button>
+            <button class="dir-tab" data-cat="W" type="button">W 我想知</button>
+            <button class="dir-tab" data-cat="L" type="button">L 我學會</button>
+            <button class="dir-tab" data-cat="D" type="button">D 我發現</button>
           </div>
         </div>
 
@@ -1389,8 +1498,8 @@
   <div id="discoverModal" class="overlay hidden">
     <div class="detail-modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;">🔍 Discover 歷史與生活大發現</h3>
-        <button id="btnCloseDiscoverModal" class="btn btn-outline btn-sm" type="button">✕ 關閉</button>
+        <h3 style="margin:0;">咸陽博物・歷史與生活大發現</h3>
+        <button id="btnCloseDiscoverModal" class="btn btn-outline btn-sm" type="button">關閉</button>
       </div>
       <div id="discoverDetailList" class="detail-list"></div>
     </div>
@@ -1398,17 +1507,17 @@
 
   <script>
     /* =========================================================================
-       1. STATIC CURRICULUM DATA (Strictly matching HANDOVER.md)
+       1. STATIC CURRICULUM DATA (Strictly matching HANDOVER.md, Zero Emoji)
     ========================================================================= */
     const CLASSES = ['3K', '3C', '4K', '4C', '5K', '5C', '6K', '6C', '其他'];
 
     const BUILTIN_DISCOVERIES = [
-      { title: '🪙 影響兩千年的錢幣設計', body: '秦始皇統一的「圓形方孔半兩錢」，外圓內方的造型一直沿用到清朝末年，至今仍是吉祥如意的象徵！' },
-      { title: '🛣️ 兩千年前的高速公路', body: '秦朝以首都咸陽為中心修建「馳道」並推行「車同軌」，概念就像今天的標準公路網與高鐵軌距。' },
-      { title: '✍️ 「馬」字曾經有七種寫法', body: '戰國時期各國文字各異，幸好秦始皇統一使用小篆，我們今天才能跨地域讀懂同一套漢字。' },
-      { title: '📏 街市買菜唔怕呃秤', body: '秦始皇統一度量衡（尺、升、斤），為中國建立全國統一的計量標準，讓買賣更公平。' },
-      { title: '🧱 長城唔係由零開始起', body: '秦始皇並非從零興建萬里長城，而是將戰國時期秦、趙、燕三國原有的北方長城連接並加固。' },
-      { title: '⚖️ 歷史人物唔係非黑即白', body: '學歷史就像做偵探！同一項政策，在商人、讀書人和民工眼中，感受可以完全不同。' }
+      { title: '【秦半兩】影響兩千年的錢幣設計', body: '秦始皇統一的「圓形方孔半兩錢」，外圓內方的造型一直沿用到清朝末年，至今仍是吉祥如意的象徵！' },
+      { title: '【秦馳道】兩千年前的高速公路', body: '秦朝以首都咸陽為中心修建「馳道」並推行「車同軌」，概念就像今天的標準公路網與高鐵軌距。' },
+      { title: '【書同文】「馬」字曾經有七種寫法', body: '戰國時期各國文字各異，幸好秦始皇統一使用小篆，我們今天才能跨地域讀懂同一套漢字。' },
+      { title: '【度量衡】街市買菜唔怕呃秤', body: '秦始皇統一度量衡（尺、升、斤），為中國建立全國統一的計量標準，讓買賣更公平。' },
+      { title: '【築長城】長城唔係由零開始起', body: '秦始皇並非從零興建萬里長城，而是將戰國時期秦、趙、燕三國原有的北方長城連接並加固。' },
+      { title: '【評功過】歷史人物唔係非黑即白', body: '學歷史就像做偵探！同一項政策，在商人、讀書人和民工眼中，感受可以完全不同。' }
     ];
 
     const SAMPLE_CARDS = {
@@ -1439,67 +1548,67 @@
     const W_TOPICS = [
       {
         id: 'topic_1',
-        num: '活動 1',
+        num: '活動一',
         title: '統一六國與「始皇帝」',
         audioFile: 'audio/topic_1.mp3',
-        sceneTitle: '⚔️ 結束戰國七雄・創立「始皇帝」稱號',
+        sceneTitle: '結束戰國七雄・創立「始皇帝」稱號',
         sceneDesc: '戰國時期（秦、齊、楚、燕、韓、趙、魏）連年打仗兩百多年，百姓苦不堪言。秦王嬴政花十年逐一消滅六國，建立中國首個統一的中央集權國家「秦朝」，並自創「皇帝」稱號，自稱「始皇帝」。',
-        badges: ['🗺️ 戰國七雄混戰', '⏳ 十年統一六國', '👑 自創「始皇帝」'],
+        badges: ['戰國七雄混戰', '十年統一六國', '自創「始皇帝」'],
         written: '以前戰國七雄打了兩百多年仗，百姓很痛苦。朕花了十年統一六國，覺得「王」不夠威風，便自創「皇帝」稱號，自稱「始皇帝」！',
         spoken: '以前戰國七雄打足兩百幾年仗，百姓好慘。朕用咗十年統一六國，覺得「王」唔夠威風，所以自創「皇帝」稱號，自稱「始皇帝」！'
       },
       {
         id: 'topic_2',
-        num: '活動 2',
+        num: '活動二',
         title: '統一文字與貨幣',
         audioFile: 'audio/topic_2.mp3',
-        sceneTitle: '✍️ 書同文（小篆）與 🪙 圓形方孔半兩錢',
+        sceneTitle: '書同文（小篆）與 圓形方孔半兩錢',
         sceneDesc: '戰國時各國寫法不同，「馬」字竟有七種寫法；錢幣更有刀幣、布幣、貝殼五花八門。秦始皇統一採用「小篆」（後發展成隸書）及「圓形方孔半兩錢」，影響中國兩千多年。',
-        badges: ['✍️ 小篆 ➔ 隸書', '🪙 廢刀幣布幣・用半兩錢', '🏛️ 沿用至清末'],
+        badges: ['小篆演進至隸書', '廢刀幣布幣・用半兩錢', '沿用至清末'],
         written: '戰國時期「馬」字有七種寫法，錢幣又有刀形又有貝殼。朕下令統一用「小篆」和「圓形方孔半兩錢」，從此全國溝通和做生意都方便多了！',
         spoken: '戰國時期「馬」字有七種寫法，錢幣又有刀形又有貝殼。朕下令統一用「小篆」同「圓形方孔半兩錢」，從此全國溝通同做生意都方便晒！'
       },
       {
         id: 'topic_3',
-        num: '活動 3',
+        num: '活動三',
         title: '統一度量衡與車同軌',
         audioFile: 'audio/topic_3.mp3',
-        sceneTitle: '📏 尺升斤標準器 與 🛣️ 車同軌、馳道',
+        sceneTitle: '尺升斤標準器 與 車同軌、馳道',
         sceneDesc: '統一長度（尺）、容量（升）、重量（斤）標準器，確保交易公平；規定全國馬車車輪間距相同（車同軌），並以咸陽為中心修建「馳道」，猶如古代高速公路網。',
-        badges: ['📏 尺・升・斤統一', '🛞 車同軌（相同輪距）', '🛣️ 咸陽馳道高速網'],
+        badges: ['尺・升・斤統一', '車同軌（相同輪距）', '咸陽馳道高速網'],
         written: '以前各國的尺和秤標準不同，馬車輪距也不一樣。朕統一度量衡，還規定「車同軌」並修建「馳道」，就像古代的高速公路網一樣快！',
         spoken: '以前各國嘅尺同秤都唔同標準，馬車輪距又唔一樣。朕統一度量衡，仲規定「車同軌」同起「馳道」，就好似古代嘅高速公路網咁快！'
       },
       {
         id: 'topic_4',
-        num: '活動 4',
+        num: '活動四',
         title: '修築萬里長城',
         audioFile: 'audio/topic_4.mp3',
-        sceneTitle: '🧱 連接秦趙燕舊長城・抵禦北方匈奴',
+        sceneTitle: '連接秦趙燕舊長城・抵禦北方匈奴',
         sceneDesc: '北方游牧民族匈奴常騎快馬南下搶掠糧食。秦始皇下令將戰國時期秦、趙、燕三國的舊長城連接、延伸並加固，西起臨洮、東至遼東，保護中原農民安全。',
-        badges: ['🐎 抵禦北方匈奴', '🧱 連接秦・趙・燕舊城', '📍 西起臨洮・東至遼東'],
+        badges: ['抵禦北方匈奴', '連接秦・趙・燕舊城', '西起臨洮・東至遼東'],
         written: '北方匈奴經常騎馬南下搶奪糧食。朕把秦、趙、燕三國原有的舊長城連接加固，築成萬里長城，保護中原農民和百姓的安全！',
         spoken: '北方匈奴經常騎馬南下搶糧食。朕將秦、趙、燕三國原本嘅舊長城連接加固，築成萬里長城，保護中原農民同百姓嘅安全！'
       },
       {
         id: 'topic_5',
-        num: '活動 5',
+        num: '活動五',
         title: '焚書坑儒與長生不老',
         audioFile: 'audio/topic_5.mp3',
-        sceneTitle: '🔥 焚書坑儒 與 ⛵ 徐福出海求仙藥',
+        sceneTitle: '焚書坑儒 與 徐福出海求仙藥',
         sceneDesc: '為壓制反對聲音，秦始皇燒毀民間《詩》《書》等諸子百家著作（僅留醫藥、占卜、種植與秦史），並在咸陽坑殺四百六十多名儒生方士；晚年害怕死亡，派徐福帶數千童男童女出海求長生不老藥，勞民傷財。',
-        badges: ['🔥 焚書（留醫卜農書）', '⚠️ 坑殺四百餘儒生', '⛵ 徐福出海勞民傷財'],
+        badges: ['焚書（留醫卜農書）', '坑殺四百餘儒生', '徐福出海勞民傷財'],
         written: '朕想大家聽話，燒了民間百家典籍，還坑殺了四百多名儒生。晚年朕害怕死亡，派徐福出海尋找長生不老藥，結果勞民傷財，你怎麼看呢？',
         spoken: '朕想大家聽話，燒咗民間百家典籍，仲坑殺四百幾個儒生。晚年朕好驚死，派徐福出海搵長生不老藥，結果勞民傷財，你點睇呢？'
       },
       {
         id: 'topic_6',
-        num: '活動 6',
+        num: '活動六',
         title: '孟姜女與歷史小法官',
         audioFile: 'audio/topic_6.mp3',
-        sceneTitle: '⚖️ 孟姜女哭倒長城・硬幣的正反兩面',
+        sceneTitle: '孟姜女哭倒長城・硬幣的正反兩面',
         sceneDesc: '《孟姜女哭倒長城》雖為民間傳說，卻深刻反映修長城背後繁重的「徭役」與百姓血淚。評價秦始皇沒有標準答案，試從「國家長遠發展」與「當時人民生活」兩面思考！',
-        badges: ['😢 孟姜女與繁重徭役', '🪙 硬幣正反兩面', '⚖️ 功大於過 vs 過大於功'],
+        badges: ['孟姜女與繁重徭役', '硬幣正反兩面', '功大於過 vs 過大於功'],
         written: '《孟姜女哭倒長城》雖是傳說，卻反映修長城徭役十分辛苦。朕像硬幣有兩面，你覺得朕是功大於過，還是過大於功呢？',
         spoken: '《孟姜女哭倒長城》雖然係傳說，但反映咗修長城徭役好辛苦。朕好似硬幣有兩面，你覺得朕係功大於過，定係過大於功呢？'
       }
@@ -1837,7 +1946,7 @@
         const btn = document.getElementById('btnToggleBgm');
         if (!btn) return;
         btn.classList.toggle('bgm-on', this.enabled);
-        btn.textContent = this.enabled ? '🎵 絲竹配樂：開' : '🔇 絲竹配樂：關';
+        btn.textContent = this.enabled ? '絲竹配樂：開' : '絲竹配樂：關';
       },
 
       start() {
@@ -2220,7 +2329,7 @@
         }
         if (Array.isArray(data.discoveries) && data.discoveries.length) {
           const teacherDs = data.discoveries.map(d => ({
-            title: `🌟 同學大發現`,
+            title: '【學子發現】',
             student: d.studentName || '',
             body: d.question || d.text || ''
           })).filter(d => d.body);
@@ -2278,27 +2387,27 @@
 
       let html = '';
       // Teacher-selected real student entries ABOVE the 2 purple built-in samples
-      teacherRows.forEach((row, idx) => {
+      teacherRows.forEach((row) => {
         const sid = row.studentName || '同學';
         const txt = row.question || row.text || '';
         html += `
           <div class="dir-card" data-cat="${cat}" data-text="${escapeAttr(txt)}">
             <div class="dir-card-head">
-              <span class="pill-student">⭐ 老師精選・${escapeHtml(sid)}</span>
-              <span style="color:var(--muted);">點擊跳轉 ${cat} 階段 ➔</span>
+              <span class="pill-student">老師精選・${escapeHtml(sid)}</span>
+              <span style="color:var(--muted);">點擊跳轉 ${cat} 階段</span>
             </div>
             <div class="dir-card-text">${escapeHtml(txt)}</div>
           </div>
         `;
       });
 
-      // Exactly 2 built-in purple sample cards (.is-sample) with 📌 範例 pill
+      // Exactly 2 built-in purple sample cards (.is-sample) with 範例 pill
       samples.forEach(sample => {
         html += `
           <div class="dir-card is-sample" data-cat="${cat}" data-text="${escapeAttr(sample.text)}">
             <div class="dir-card-head">
-              <span class="pill-sample">📌 範例</span>
-              <span style="color:var(--purple);font-weight:700;">點擊體驗 ${cat} 階段 ➔</span>
+              <span class="pill-sample">範例</span>
+              <span style="color:var(--purple);font-weight:700;">點擊體驗 ${cat} 階段</span>
             </div>
             <div class="dir-card-text">${escapeHtml(sample.text)}</div>
           </div>
@@ -2360,25 +2469,84 @@
     }
 
     /* =========================================================================
-       7B. W1–W6 INTERACTIVE TEACHING MODULES
+       7B. W1–W6 INTERACTIVE TEACHING MODULES (MUSEUM EDITION, ZERO EMOJI)
     ========================================================================= */
     let w1AnimTimer = null;
-    let w4RafId = null;
+    let w4CleanupFn = null;
 
     function cleanupWModules() {
       if (w1AnimTimer) { clearInterval(w1AnimTimer); w1AnimTimer = null; }
-      if (w4RafId) { cancelAnimationFrame(w4RafId); w4RafId = null; }
+      if (typeof w4CleanupFn === 'function') {
+        try { w4CleanupFn(); } catch (_) {}
+        w4CleanupFn = null;
+      }
     }
 
-    // --- W1: Animated Unification of Six States Map ---
+    // --- W1: Geographically Aligned Animated Unification Map over Painted Shanshui Terrain ---
     const W1_STEPS = [
-      { year: '公元前 231 年', conquered: [], title: '戰國七雄對峙', desc: '秦國雄踞西方咸陽，東方六國（韓、趙、魏、楚、燕、齊）混戰兩百餘年，百姓苦不堪言。', arrow: null },
-      { year: '公元前 230 年', conquered: ['han'], title: '第 1 步：滅韓', desc: '秦始皇採用「遠交近攻」策略，率先攻滅距離秦國最近、國力最弱的韓國。', arrow: [148, 152, 232, 168] },
-      { year: '公元前 228 年', conquered: ['han', 'zhao'], title: '第 2 步：滅趙', desc: '秦軍北上攻克邯鄲，消滅北方勁敵趙國，打通進軍華北的門戶。', arrow: [148, 152, 265, 108] },
-      { year: '公元前 225 年', conquered: ['han', 'zhao', 'wei'], title: '第 3 步：滅魏', desc: '秦將王賁引黃河水灌大梁，攻滅中原要地魏國。', arrow: [232, 168, 295, 155] },
-      { year: '公元前 223 年', conquered: ['han', 'zhao', 'wei', 'chu'], title: '第 4 步：滅楚', desc: '老將王翦率六十萬大軍南下，攻滅疆域最廣大的南方強國楚國！', arrow: [232, 168, 295, 238] },
-      { year: '公元前 222 年', conquered: ['han', 'zhao', 'wei', 'chu', 'yan'], title: '第 5 步：滅燕', desc: '秦軍乘勝追擊至遼東，攻滅東北方的燕國。', arrow: [265, 108, 365, 72] },
-      { year: '公元前 221 年', conquered: ['han', 'zhao', 'wei', 'chu', 'yan', 'qi'], title: '第 6 步：滅齊・天下一統！', desc: '齊國不戰而降！嬴政花十年結束戰亂，建立中國首個統一帝國「秦朝」，自稱「始皇帝」！', arrow: [295, 155, 398, 148] }
+      {
+        year: '公元前 231 年',
+        conquered: [],
+        seal: '',
+        title: '戰國七雄並立',
+        desc: '秦國據守函谷關以西（關中與巴蜀），東方韓、趙、魏、楚、燕、齊六國混戰兩百餘年，百姓渴望安定。',
+        route: null,
+        target: null
+      },
+      {
+        year: '公元前 230 年',
+        conquered: ['han'],
+        seal: '前二三〇・滅韓',
+        title: '第一步：滅韓（內史騰攻新鄭）',
+        desc: '秦始皇採納「遠交近攻」方略，先取緊扼函谷關東口、疆域最小的韓國，俘韓王安，打開東進中原的大門。',
+        route: 'M 305,198 Q 362,192 422,215',
+        target: [422, 215]
+      },
+      {
+        year: '公元前 228 年',
+        conquered: ['han', 'zhao'],
+        seal: '前二二八・滅趙',
+        title: '第二步：滅趙（王翦破邯鄲）',
+        desc: '秦軍名將王翦渡過黃河、翻越太行山直取趙都邯鄲，擊潰北方最強軍事勁敵趙國。',
+        route: 'M 305,198 Q 382,142 462,136',
+        target: [462, 136]
+      },
+      {
+        year: '公元前 225 年',
+        conquered: ['han', 'zhao', 'wei'],
+        seal: '前二二五・滅魏',
+        title: '第三步：滅魏（王賁水灌大梁）',
+        desc: '秦將王賁率大軍圍困魏都大梁，引黃河與鴻溝之水灌城三個月，魏王假出降，中原腹地盡歸於秦。',
+        route: 'M 422,215 Q 456,196 492,204',
+        target: [492, 204]
+      },
+      {
+        year: '公元前 223 年',
+        conquered: ['han', 'zhao', 'wei', 'chu'],
+        seal: '前二二三・滅楚',
+        title: '第四步：滅楚（王翦六十萬大軍南征）',
+        desc: '老將王翦統率六十萬傾國之師南下江淮，大破楚軍主力並攻克壽春，消滅疆域最遼闊的南方大國楚國。',
+        route: 'M 422,215 Q 486,238 542,268',
+        target: [542, 268]
+      },
+      {
+        year: '公元前 222 年',
+        conquered: ['han', 'zhao', 'wei', 'chu', 'yan'],
+        seal: '前二二二・滅燕',
+        title: '第五步：滅燕（王賁北伐薊城與遼東）',
+        desc: '秦軍由趙地乘勝北上攻破燕都薊城，並追擊至東北遼東半島俘燕王喜，北方邊疆全面平定。',
+        route: 'M 462,136 Q 498,98 542,74',
+        target: [542, 74]
+      },
+      {
+        year: '公元前 221 年',
+        conquered: ['han', 'zhao', 'wei', 'chu', 'yan', 'qi'],
+        seal: '前二二一・天下一統',
+        title: '第六步：滅齊・建立大秦帝國',
+        desc: '秦軍自燕地南下直抵山東臨淄，齊王建不戰而降！嬴政十年滅六國，結束戰亂，創立「皇帝」尊號，自稱「始皇帝」。',
+        route: 'M 542,74 Q 574,112 588,154',
+        target: [588, 154]
+      }
     ];
 
     function mountW1Map(container) {
@@ -2388,62 +2556,134 @@
       container.innerHTML = `
         <div class="w-interactive">
           <div class="w-mod-bar">
-            <button id="w1PlayBtn" class="btn btn-primary btn-sm" type="button">▶ 播放統一動畫</button>
-            <button id="w1ResetBtn" class="btn btn-outline btn-sm" type="button">↺ 重播</button>
+            <button id="w1PlayBtn" class="btn btn-primary btn-sm" type="button">播放統一進程動畫</button>
+            <button id="w1ResetBtn" class="btn btn-outline btn-sm" type="button">重置地圖</button>
             <div id="w1StepPills" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
           </div>
           <div class="map-stage-wrap">
-            <svg id="w1Svg" viewBox="0 0 500 300" style="width:100%;height:auto;display:block;" aria-label="秦統一六國地圖動畫">
-              <defs>
-                <marker id="qinArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F0C964" stroke="#5C0D0D" stroke-width="0.6" />
-                </marker>
-              </defs>
-              <!-- Subtle rivers -->
-              <path d="M40,115 Q160,145 260,130 T450,120" fill="none" stroke="#6FA3B8" stroke-width="3" stroke-opacity="0.5" />
-              <path d="M55,220 Q190,255 315,235 T465,215" fill="none" stroke="#6FA3B8" stroke-width="3.5" stroke-opacity="0.5" />
-              <text x="430" y="112" font-size="10" fill="#3B6B7E" font-weight="700">黃河</text>
-              <text x="435" y="232" font-size="10" fill="#3B6B7E" font-weight="700">長江</text>
-              <!-- Qin (West) -->
-              <path id="st-qin" d="M45,95 L185,90 L205,145 L180,215 L65,210 L40,150 Z" fill="#7F1515" stroke="#F0C964" stroke-width="2.5" />
-              <text x="115" y="155" font-size="22" font-weight="900" fill="#FCE8A6" font-family="Noto Serif TC, serif" text-anchor="middle">秦</text>
-              <circle cx="148" cy="152" r="4" fill="#F0C964" />
-              <text x="148" y="170" font-size="10" fill="#FCE8A6" text-anchor="middle">咸陽</text>
-              <!-- Han -->
-              <path id="st-han" d="M205,145 L260,140 L268,185 L200,192 Z" fill="#C98A4B" stroke="#5C3B1E" stroke-width="1.8" />
-              <text x="234" y="172" font-size="16" font-weight="900" fill="#2A1508" text-anchor="middle">韓</text>
-              <!-- Zhao -->
-              <path id="st-zhao" d="M192,75 L315,65 L320,125 L205,140 Z" fill="#7D9B76" stroke="#364D31" stroke-width="1.8" />
-              <text x="262" y="110" font-size="17" font-weight="900" fill="#182915" text-anchor="middle">趙</text>
-              <!-- Wei -->
-              <path id="st-wei" d="M262,130 L340,126 L342,182 L268,185 Z" fill="#6D8FB5" stroke="#28405C" stroke-width="1.8" />
-              <text x="303" y="162" font-size="17" font-weight="900" fill="#102136" text-anchor="middle">魏</text>
-              <!-- Chu -->
-              <path id="st-chu" d="M180,195 L385,186 L410,255 L210,275 L165,245 Z" fill="#9D7EB0" stroke="#462F54" stroke-width="1.8" />
-              <text x="295" y="238" font-size="20" font-weight="900" fill="#22122B" text-anchor="middle">楚</text>
-              <!-- Yan -->
-              <path id="st-yan" d="M318,45 L435,38 L442,102 L322,110 Z" fill="#65A1A1" stroke="#234F4F" stroke-width="1.8" />
-              <text x="380" y="79" font-size="17" font-weight="900" fill="#0F2C2C" text-anchor="middle">燕</text>
-              <!-- Qi -->
-              <path id="st-qi" d="M342,114 L445,112 L455,176 L344,180 Z" fill="#D4A64A" stroke="#6B4D12" stroke-width="1.8" />
-              <text x="400" y="152" font-size="18" font-weight="900" fill="#332206" text-anchor="middle">齊</text>
-              <!-- Dynamic conquest arrow -->
-              <line id="w1Arrow" x1="0" y1="0" x2="0" y2="0" stroke="#F0C964" stroke-width="4" stroke-dasharray="6,4" marker-end="url(#qinArrow)" visibility="hidden" />
-              <!-- Imperial Banner on Step 6 -->
-              <g id="w1Banner" visibility="hidden">
-                <rect x="140" y="12" width="220" height="32" rx="8" fill="#5C0D0D" stroke="#F0C964" stroke-width="2" />
-                <text x="250" y="33" font-size="15" font-weight="900" fill="#FCE8A6" font-family="Noto Serif TC, serif" text-anchor="middle">👑 公元前 221 年・大秦一統！</text>
-              </g>
-            </svg>
+            <div class="map-svg-box">
+              <svg id="w1Svg" viewBox="0 0 800 450" style="width:100%;height:auto;display:block;" aria-label="秦統一六國歷史輿圖動畫">
+                <defs>
+                  <marker id="qinCampaignHead" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 11 6 L 0 10.5 L 2.8 6 z" fill="#F6D57A" stroke="#5C0D0D" stroke-width="0.9" />
+                  </marker>
+                  <filter id="mapGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="1" stdDeviation="2.5" flood-color="#1A0907" flood-opacity="0.72" />
+                  </filter>
+                </defs>
+
+                <!-- Hand-painted Blue-Green Shanshui Antique Terrain Backdrop -->
+                <image href="img/w1_map_bg.jpg" x="0" y="0" width="800" height="450" preserveAspectRatio="xMidYMid slice" />
+                <rect x="0" y="0" width="800" height="450" fill="rgba(26, 14, 10, 0.10)" />
+
+                <!-- Geographically Aligned Seven Warring States Territories -->
+                <!-- Qin (West: Guanzhong, Ordos, Hanzhong, Bashu) -->
+                <path id="st-qin" d="M 165,95 L 250,55 L 358,62 L 372,115 L 350,175 L 352,208 L 368,238 L 348,295 L 315,355 L 220,405 L 140,370 L 125,255 L 145,165 Z"
+                  fill="#841614" fill-opacity="0.68" stroke="#F0C964" stroke-width="2.4" stroke-linejoin="round" />
+
+                <!-- Han (Central Gateway east of Hangu Pass) -->
+                <path id="st-han" d="M 352,208 L 395,180 L 442,192 L 452,228 L 412,244 L 368,238 Z"
+                  fill="#C47D38" fill-opacity="0.54" stroke="#3E2411" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Zhao (Shanxi & Hebei North) -->
+                <path id="st-zhao" d="M 358,62 L 468,45 L 515,78 L 528,132 L 485,162 L 440,165 L 395,180 L 350,175 L 372,115 Z"
+                  fill="#4A7048" fill-opacity="0.52" stroke="#223621" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Wei (Central Yellow River Plains) -->
+                <path id="st-wei" d="M 395,180 L 440,165 L 485,162 L 530,178 L 534,224 L 482,235 L 452,228 L 442,192 Z"
+                  fill="#3F678C" fill-opacity="0.54" stroke="#1B3247" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Chu (Middle & Lower Yangtze South) -->
+                <path id="st-chu" d="M 368,238 L 412,244 L 452,228 L 482,235 L 534,224 L 568,196 L 622,186 L 652,232 L 682,286 L 676,348 L 645,405 L 445,425 L 315,355 L 348,295 Z"
+                  fill="#6E497A" fill-opacity="0.50" stroke="#311E38" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Yan (Northern Hebei, Bohai Rim & Liaodong) -->
+                <path id="st-yan" d="M 468,45 L 565,24 L 675,18 L 745,42 L 722,92 L 668,78 L 642,48 L 592,68 L 562,96 L 528,132 L 515,78 Z"
+                  fill="#367578" fill-opacity="0.52" stroke="#16383A" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Qi (Shandong Peninsula) -->
+                <path id="st-qi" d="M 528,132 L 566,118 L 598,125 L 648,120 L 704,136 L 674,162 L 622,186 L 568,196 L 530,178 L 485,162 Z"
+                  fill="#B88E35" fill-opacity="0.54" stroke="#47350E" stroke-width="1.8" stroke-linejoin="round" />
+
+                <!-- Geographic Sea & River Labels -->
+                <text x="642" y="104" font-size="11" fill="#234959" font-family="Noto Serif TC, serif" font-weight="700" letter-spacing="2">渤海</text>
+                <text x="722" y="226" font-size="12" fill="#234959" font-family="Noto Serif TC, serif" font-weight="700" letter-spacing="3">東海</text>
+                <text x="292" y="50" font-size="11" fill="#593B1D" font-family="Noto Serif TC, serif" font-weight="700" letter-spacing="2">黃河河套</text>
+                <text x="485" y="346" font-size="11" fill="#234959" font-family="Noto Serif TC, serif" font-weight="700" letter-spacing="3">長江流域</text>
+
+                <!-- State Name Calligraphy & Capital Markers -->
+                <g filter="url(#mapGlow)" font-family="Noto Serif TC, serif">
+                  <!-- Qin -->
+                  <text x="252" y="215" font-size="30" font-weight="900" fill="#FCE8A6" text-anchor="middle">秦</text>
+                  <circle cx="305" cy="198" r="6" fill="#8F1818" stroke="#F6D57A" stroke-width="2.2" />
+                  <circle cx="305" cy="198" r="2.3" fill="#FFF4C8" />
+                  <text x="305" y="218" font-size="12" font-weight="700" fill="#FFF4C8" text-anchor="middle">咸陽</text>
+
+                  <!-- Han -->
+                  <text id="lbl-han" x="404" y="216" font-size="18" font-weight="900" fill="#FFF5DF" text-anchor="middle">韓</text>
+                  <circle cx="422" cy="215" r="3.8" fill="#FFF5DF" stroke="#3E2411" stroke-width="1.5" />
+                  <text x="422" y="232" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">新鄭</text>
+
+                  <!-- Zhao -->
+                  <text id="lbl-zhao" x="432" y="116" font-size="22" font-weight="900" fill="#FFF5DF" text-anchor="middle">趙</text>
+                  <circle cx="462" cy="136" r="4" fill="#FFF5DF" stroke="#223621" stroke-width="1.5" />
+                  <text x="462" y="152" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">邯鄲</text>
+
+                  <!-- Wei -->
+                  <text id="lbl-wei" x="488" y="188" font-size="19" font-weight="900" fill="#FFF5DF" text-anchor="middle">魏</text>
+                  <circle cx="492" cy="204" r="3.8" fill="#FFF5DF" stroke="#1B3247" stroke-width="1.5" />
+                  <text x="498" y="220" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">大梁</text>
+
+                  <!-- Chu -->
+                  <text id="lbl-chu" x="515" y="315" font-size="26" font-weight="900" fill="#FFF5DF" text-anchor="middle">楚</text>
+                  <circle cx="542" cy="268" r="4.2" fill="#FFF5DF" stroke="#311E38" stroke-width="1.5" />
+                  <text x="542" y="285" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">壽春</text>
+
+                  <!-- Yan -->
+                  <text id="lbl-yan" x="585" y="56" font-size="21" font-weight="900" fill="#FFF5DF" text-anchor="middle">燕</text>
+                  <circle cx="542" cy="74" r="4" fill="#FFF5DF" stroke="#16383A" stroke-width="1.5" />
+                  <text x="542" y="91" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">薊城</text>
+
+                  <!-- Qi -->
+                  <text id="lbl-qi" x="622" y="154" font-size="22" font-weight="900" fill="#FFF5DF" text-anchor="middle">齊</text>
+                  <circle cx="588" cy="154" r="4" fill="#FFF5DF" stroke="#47350E" stroke-width="1.5" />
+                  <text x="588" y="171" font-size="10.5" font-weight="700" fill="#FFF5DF" text-anchor="middle">臨淄</text>
+                </g>
+
+                <!-- Dynamic Animated Campaign Vector & Capital Capture Pulse -->
+                <g id="w1CampaignLayer"></g>
+
+                <!-- Carved Imperial Cartouche Legend & Seal Stamp -->
+                <g transform="translate(16, 16)">
+                  <rect width="174" height="54" rx="6" fill="rgba(28, 12, 10, 0.86)" stroke="#D4A43A" stroke-width="1.5" />
+                  <text x="14" y="23" font-size="13" font-weight="900" fill="#F0C964" font-family="Noto Serif TC, serif" letter-spacing="1.5">大秦統一六國輿圖</text>
+                  <text id="w1YearTag" x="14" y="42" font-size="12" font-weight="700" fill="#FCE8A6">公元前 231 年｜七雄並立</text>
+                </g>
+
+                <g id="w1SealStamp" visibility="hidden" transform="translate(592, 376)">
+                  <rect width="190" height="54" rx="6" fill="rgba(124, 18, 16, 0.92)" stroke="#F0C964" stroke-width="2" />
+                  <rect x="4" y="4" width="182" height="46" rx="4" fill="none" stroke="#F0C964" stroke-opacity="0.5" stroke-width="1" />
+                  <text id="w1SealText" x="95" y="33" font-size="16" font-weight="900" fill="#FFF3C4" font-family="Noto Serif TC, serif" text-anchor="middle" letter-spacing="2"></text>
+                </g>
+              </svg>
+            </div>
             <div id="w1Caption" class="map-caption"></div>
           </div>
         </div>
       `;
 
-      const defaultColors = { han: '#C98A4B', zhao: '#7D9B76', wei: '#6D8FB5', chu: '#9D7EB0', yan: '#65A1A1', qi: '#D4A64A' };
+      const defaultColors = {
+        han: '#C47D38',
+        zhao: '#4A7048',
+        wei: '#3F678C',
+        chu: '#6E497A',
+        yan: '#367578',
+        qi: '#B88E35'
+      };
       const pillsWrap = document.getElementById('w1StepPills');
-      pillsWrap.innerHTML = W1_STEPS.map((s, i) => `
-        <button class="step-chip" data-step="${i}" type="button">${i === 0 ? '七雄' : i + '.' + s.title.slice(-1)}</button>
+      const pillNames = ['七雄並立', '一・滅韓', '二・滅趙', '三・滅魏', '四・滅楚', '五・滅燕', '六・滅齊一統'];
+      pillsWrap.innerHTML = W1_STEPS.map((_, i) => `
+        <button class="step-chip" data-step="${i}" type="button">${pillNames[i]}</button>
       `).join('');
 
       function drawStep(idx) {
@@ -2451,30 +2691,49 @@
         const info = W1_STEPS[step];
         Object.keys(defaultColors).forEach(k => {
           const el = document.getElementById('st-' + k);
+          const lbl = document.getElementById('lbl-' + k);
           if (!el) return;
           const isQin = info.conquered.includes(k);
-          el.setAttribute('fill', isQin ? '#7F1515' : defaultColors[k]);
-          el.setAttribute('stroke', isQin ? '#F0C964' : '#3E2B18');
-          el.style.transition = 'fill 0.5s ease';
+          el.setAttribute('fill', isQin ? '#841614' : defaultColors[k]);
+          el.setAttribute('fill-opacity', isQin ? '0.70' : '0.52');
+          el.setAttribute('stroke', isQin ? '#F0C964' : '#2C1B10');
+          el.setAttribute('stroke-width', isQin ? '2.2' : '1.6');
+          el.style.transition = 'fill 0.65s ease, fill-opacity 0.65s ease';
+          if (lbl) {
+            lbl.setAttribute('fill', isQin ? '#F6D57A' : '#FFF5DF');
+          }
         });
-        const arrow = document.getElementById('w1Arrow');
-        if (info.arrow) {
-          arrow.setAttribute('x1', info.arrow[0]);
-          arrow.setAttribute('y1', info.arrow[1]);
-          arrow.setAttribute('x2', info.arrow[2]);
-          arrow.setAttribute('y2', info.arrow[3]);
-          arrow.setAttribute('visibility', 'visible');
+
+        document.getElementById('w1YearTag').textContent = `${info.year}｜${pillNames[step]}`;
+
+        const layer = document.getElementById('w1CampaignLayer');
+        if (info.route && info.target) {
+          const [tx, ty] = info.target;
+          layer.innerHTML = `
+            <path d="${info.route}" fill="none" stroke="#5C0D0D" stroke-width="7" stroke-linecap="round" opacity="0.65" />
+            <path class="campaign-arrow-anim" d="${info.route}" fill="none" stroke="#F6D57A" stroke-width="3.8" stroke-linecap="round" marker-end="url(#qinCampaignHead)" />
+            <circle class="pulse-ring-anim" cx="${tx}" cy="${ty}" r="8" fill="none" stroke="#F6D57A" />
+            <circle cx="${tx}" cy="${ty}" r="5.5" fill="#B91C1C" stroke="#FFF3C4" stroke-width="2" />
+          `;
         } else {
-          arrow.setAttribute('visibility', 'hidden');
+          layer.innerHTML = '';
         }
-        document.getElementById('w1Banner').setAttribute('visibility', step === 6 ? 'visible' : 'hidden');
+
+        const sealG = document.getElementById('w1SealStamp');
+        if (info.seal) {
+          document.getElementById('w1SealText').textContent = info.seal;
+          sealG.setAttribute('visibility', 'visible');
+        } else {
+          sealG.setAttribute('visibility', 'hidden');
+        }
+
         document.getElementById('w1Caption').innerHTML = `<strong>${info.year}｜${info.title}</strong>：${info.desc}`;
         pillsWrap.querySelectorAll('.step-chip').forEach(p => p.classList.toggle('active', Number(p.dataset.step) === step));
       }
 
       pillsWrap.querySelectorAll('.step-chip').forEach(p => {
         p.addEventListener('click', () => {
-          if (w1AnimTimer) { clearInterval(w1AnimTimer); w1AnimTimer = null; playing = false; document.getElementById('w1PlayBtn').textContent = '▶ 播放統一動畫'; }
+          if (w1AnimTimer) { clearInterval(w1AnimTimer); w1AnimTimer = null; playing = false; document.getElementById('w1PlayBtn').textContent = '播放統一進程動畫'; }
           drawStep(Number(p.dataset.step));
         });
       });
@@ -2482,26 +2741,26 @@
       document.getElementById('w1PlayBtn').addEventListener('click', () => {
         if (playing) {
           clearInterval(w1AnimTimer); w1AnimTimer = null; playing = false;
-          document.getElementById('w1PlayBtn').textContent = '▶ 繼續播放';
+          document.getElementById('w1PlayBtn').textContent = '繼續播放動畫';
           return;
         }
         if (step >= 6) drawStep(0);
         playing = true;
-        document.getElementById('w1PlayBtn').textContent = '⏸ 暫停動畫';
+        document.getElementById('w1PlayBtn').textContent = '暫停動畫';
         w1AnimTimer = setInterval(() => {
           if (step < 6) {
             drawStep(step + 1);
           } else {
             clearInterval(w1AnimTimer); w1AnimTimer = null; playing = false;
-            document.getElementById('w1PlayBtn').textContent = '▶ 重播統一動畫';
+            document.getElementById('w1PlayBtn').textContent = '重新播放統一動畫';
           }
-        }, 1600);
+        }, 1900);
       });
 
       document.getElementById('w1ResetBtn').addEventListener('click', () => {
         if (w1AnimTimer) { clearInterval(w1AnimTimer); w1AnimTimer = null; }
         playing = false;
-        document.getElementById('w1PlayBtn').textContent = '▶ 播放統一動畫';
+        document.getElementById('w1PlayBtn').textContent = '播放統一進程動畫';
         drawStep(0);
       });
 
@@ -2510,13 +2769,13 @@
 
     // --- W2: Seven Scripts of 「馬」 + Apple Pencil Calligraphy Tracing Canvas ---
     const MA_SCRIPTS = [
-      { id: 'qin', name: '秦・小篆', note: '統一標準！線條圓勻對稱，馬首、鬃毛、四足與尾清晰。', paths: ['M30,18 L68,18', 'M32,18 L32,62', 'M32,32 L64,32', 'M32,45 L64,45', 'M32,58 L70,58 Q76,58 75,78 Q74,88 64,86', 'M22,72 L24,84', 'M36,70 L37,84', 'M50,70 L51,84', 'M62,70 L64,84'] },
-      { id: 'qi', name: '齊國', note: '齊國寫法馬身修長、側畫繁複，與秦字差異極大。', paths: ['M26,20 Q48,14 66,24', 'M30,22 L28,56 L66,56', 'M38,24 L38,54', 'M52,24 L52,54', 'M24,62 Q48,66 72,62', 'M22,74 L18,86', 'M38,74 L38,86', 'M54,74 L56,86', 'M68,72 L76,84'] },
-      { id: 'chu', name: '楚國', note: '楚系文字曲折柔美，筆畫帶弧形裝飾。', paths: ['M28,22 Q50,10 68,26 Q60,36 32,36', 'M34,36 Q30,52 68,54 Q76,66 64,82', 'M44,24 L42,52', 'M22,68 Q26,80 20,86', 'M36,68 Q40,80 36,86', 'M50,68 Q54,80 50,86'] },
-      { id: 'yan', name: '燕國', note: '燕國馬字象形意味濃，保留較多馬眼與長尾。', paths: ['M32,16 Q48,16 56,28 Q48,38 32,34 Z', 'M36,36 L34,62 L66,62', 'M34,48 L62,48', 'M66,42 Q80,58 74,84', 'M24,72 L22,86', 'M42,72 L42,86', 'M58,72 L60,86'] },
-      { id: 'han', name: '韓國', note: '韓國寫法筆畫偏方折，下部四足分開。', paths: ['M28,18 L66,18 L62,56 L28,56 Z', 'M28,32 L64,32', 'M28,44 L63,44', 'M46,18 L46,56', 'M20,68 L26,84', 'M36,68 L40,84', 'M52,68 L56,84', 'M68,68 L74,84'] },
-      { id: 'zhao', name: '趙國', note: '趙國馬字上半收緊、馬尾向上勾挑。', paths: ['M34,16 L60,16 L58,42 L34,42 Z', 'M34,29 L59,29', 'M28,52 L68,52 Q76,62 68,84', 'M24,66 L20,82', 'M38,66 L38,82', 'M52,66 L54,82'] },
-      { id: 'wei', name: '魏國', note: '魏國馬字結構寬扁，橫畫特別多。', paths: ['M22,20 L74,20', 'M26,32 L70,32', 'M26,44 L70,44', 'M26,56 L72,56', 'M48,20 L48,56', 'M72,56 Q78,72 66,86', 'M22,68 L22,84', 'M38,68 L38,84', 'M54,68 L54,84'] }
+      { id: 'qin', name: '秦・小篆', note: '統一標準字體：線條圓勻對稱，馬首、鬃毛、四足與尾結構嚴謹。', paths: ['M30,18 L68,18', 'M32,18 L32,62', 'M32,32 L64,32', 'M32,45 L64,45', 'M32,58 L70,58 Q76,58 75,78 Q74,88 64,86', 'M22,72 L24,84', 'M36,70 L37,84', 'M50,70 L51,84', 'M62,70 L64,84'] },
+      { id: 'qi', name: '齊國古文', note: '齊國寫法馬身修長、側畫繁複，與秦國字形差異極大。', paths: ['M26,20 Q48,14 66,24', 'M30,22 L28,56 L66,56', 'M38,24 L38,54', 'M52,24 L52,54', 'M24,62 Q48,66 72,62', 'M22,74 L18,86', 'M38,74 L38,86', 'M54,74 L56,86', 'M68,72 L76,84'] },
+      { id: 'chu', name: '楚國簡帛', note: '楚系文字曲折流麗，筆畫帶獨特弧形裝飾。', paths: ['M28,22 Q50,10 68,26 Q60,36 32,36', 'M34,36 Q30,52 68,54 Q76,66 64,82', 'M44,24 L42,52', 'M22,68 Q26,80 20,86', 'M36,68 Q40,80 36,86', 'M50,68 Q54,80 50,86'] },
+      { id: 'yan', name: '燕國銘文', note: '燕國馬字象形意味濃厚，保留較多馬首輪廓與長尾。', paths: ['M32,16 Q48,16 56,28 Q48,38 32,34 Z', 'M36,36 L34,62 L66,62', 'M34,48 L62,48', 'M66,42 Q80,58 74,84', 'M24,72 L22,86', 'M42,72 L42,86', 'M58,72 L60,86'] },
+      { id: 'han', name: '韓國金文', note: '韓國寫法筆畫偏方折剛硬，下部四足分列。', paths: ['M28,18 L66,18 L62,56 L28,56 Z', 'M28,32 L64,32', 'M28,44 L63,44', 'M46,18 L46,56', 'M20,68 L26,84', 'M36,68 L40,84', 'M52,68 L56,84', 'M68,68 L74,84'] },
+      { id: 'zhao', name: '趙國古文', note: '趙國馬字上半收緊，馬尾大幅度向上勾挑。', paths: ['M34,16 L60,16 L58,42 L34,42 Z', 'M34,29 L59,29', 'M28,52 L68,52 Q76,62 68,84', 'M24,66 L20,82', 'M38,66 L38,82', 'M52,66 L54,82'] },
+      { id: 'wei', name: '魏國石刻', note: '魏國馬字結構寬扁穩重，橫畫繁多。', paths: ['M22,20 L74,20', 'M26,32 L70,32', 'M26,44 L70,44', 'M26,56 L72,56', 'M48,20 L48,56', 'M72,56 Q78,72 66,86', 'M22,68 L22,84', 'M38,68 L38,84', 'M54,68 L54,84'] }
     ];
 
     function mountW2Calligraphy(container) {
@@ -2528,16 +2787,16 @@
       container.innerHTML = `
         <div class="w-interactive">
           <div style="font-size:13px;font-weight:800;color:#6E1010;margin-bottom:6px;">
-            🐎 戰國七國「馬」字寫法大不同（點選任一國字體作為臨摹底稿，再用 Apple Pencil 或手指試寫！）：
+            戰國七國「馬」字異體字譜（點選任一國字形作為米字格底稿，使用 Apple Pencil 或手指臨摹）：
           </div>
           <div id="maGrid" class="ma-grid"></div>
           <div id="maNote" style="font-size:12.5px;color:#5C3B1E;background:#FCEEC9;border-radius:8px;padding:6px 10px;margin-bottom:8px;"></div>
           <div class="w-mod-bar">
-            <button id="maInkBlack" class="btn btn-primary btn-sm" type="button">🖋️ 玄墨</button>
-            <button id="maInkRed" class="btn btn-outline btn-sm" type="button">🔴 硃砂</button>
-            <button id="maGuideBtn" class="btn btn-outline btn-sm" type="button">👁 隱藏底稿</button>
-            <button id="maClearBtn" class="btn btn-outline btn-sm" type="button">↺ 清除重寫</button>
-            <span style="font-size:12px;color:var(--muted);">✏️ 支援 Apple Pencil 壓感粗細</span>
+            <button id="maInkBlack" class="btn btn-primary btn-sm" type="button">松煙玄墨</button>
+            <button id="maInkRed" class="btn btn-outline btn-sm" type="button">宮廷硃砂</button>
+            <button id="maGuideBtn" class="btn btn-outline btn-sm" type="button">隱藏臨摹底稿</button>
+            <button id="maClearBtn" class="btn btn-outline btn-sm" type="button">清除重寫</button>
+            <span style="font-size:12px;color:var(--muted);">支援 Apple Pencil 筆壓感應</span>
           </div>
           <div class="pencil-wrap">
             <canvas id="maCanvas" width="520" height="240"></canvas>
@@ -2562,7 +2821,6 @@
 
       function redrawCanvas() {
         c2d.clearRect(0, 0, canvas.width, canvas.height);
-        // Xuan paper Mi-zi-ge (米字格)
         c2d.save();
         c2d.strokeStyle = 'rgba(185, 28, 28, 0.22)';
         c2d.lineWidth = 1.2;
@@ -2578,7 +2836,6 @@
         c2d.stroke();
         c2d.restore();
 
-        // Tracing watermark guide
         if (showGuide && activeScript) {
           c2d.save();
           c2d.translate(left, top);
@@ -2593,7 +2850,6 @@
           c2d.restore();
         }
 
-        // User ink strokes
         strokes.forEach(st => {
           if (st.pts.length < 2) return;
           c2d.lineCap = 'round';
@@ -2651,7 +2907,7 @@
       document.getElementById('maInkRed').addEventListener('click', () => { inkColor = '#9B1B1B'; });
       document.getElementById('maGuideBtn').addEventListener('click', e => {
         showGuide = !showGuide;
-        e.target.textContent = showGuide ? '👁 隱藏底稿' : '👁 顯示底稿';
+        e.target.textContent = showGuide ? '隱藏臨摹底稿' : '顯示臨摹底稿';
         redrawCanvas();
       });
       document.getElementById('maClearBtn').addEventListener('click', () => {
@@ -2666,31 +2922,31 @@
     // --- W3: Ancient vs Modern Measurement Converter ---
     const W3_UNITS = {
       len: {
-        label: '📏 度（長度）',
+        label: '度（長度標準）',
         qinName: '秦尺',
         modName: '厘米 (cm)',
-        factor: 23.1, // 1 秦尺 = 23.1 cm
-        compareText: '秦代 1 尺 ≈ 23.1 厘米（只有現代 1 米的不到四分之一，比現代市尺 33.3 cm 短很多！）',
-        presets: [{ t: '小學生身高 140 cm', v: 140 }, { t: '課桌闊度 60 cm', v: 60 }, { t: '1 米 = 100 cm', v: 100 }],
-        funFact: (mod, qin) => `你的輸入 ${mod} 厘米 ＝ 約 <strong>${qin.toFixed(2)} 秦尺</strong>！（在秦朝，身高 140 cm 就已經是「六尺之軀」了！）`
+        factor: 23.1,
+        compareText: '秦代一尺約合今 23.1 厘米（不足現代一米的四分之一，亦比現代市尺 33.3 厘米短得多）。',
+        presets: [{ t: '小學生身高 140 cm', v: 140 }, { t: '課桌闊度 60 cm', v: 60 }, { t: '現代 1 米 (100 cm)', v: 100 }],
+        funFact: (mod, qin) => `輸入數值 ${mod} 厘米 ＝ 約 <strong>${qin.toFixed(2)} 秦尺</strong>（在秦朝，身高 140 厘米已超過「六尺之軀」！）`
       },
       vol: {
-        label: '🥣 量（容量）',
+        label: '量（容量標準）',
         qinName: '秦升',
         modName: '毫升 (mL)',
-        factor: 200, // 1 秦升 = 200 mL
-        compareText: '秦代 1 升 ≈ 200 毫升（跟現代 1 升 = 1000 毫升相差足足 5 倍！大約只有一盒小紙包飲品！）',
-        presets: [{ t: '紙包飲品 250 mL', v: 250 }, { t: '水樽 500 mL', v: 500 }, { t: '現代 1 升 = 1000 mL', v: 1000 }],
-        funFact: (mod, qin) => `${mod} 毫升 ＝ 約 <strong>${qin.toFixed(2)} 秦升</strong>！（古人說「一升米」其實份量比現代 1 升小得多！）`
+        factor: 200,
+        compareText: '秦代一升（商鞅銅方升）約合今 200 毫升，與現代一升（1000 毫升）相差足足五倍，約只等於一盒紙包飲品。',
+        presets: [{ t: '紙包飲品 250 mL', v: 250 }, { t: '水樽 500 mL', v: 500 }, { t: '現代 1 升 (1000 mL)', v: 1000 }],
+        funFact: (mod, qin) => `${mod} 毫升 ＝ 約 <strong>${qin.toFixed(2)} 秦升</strong>（古籍記載「日食斗米」，一斗即十秦升，約今兩公升容量）。`
       },
       wt: {
-        label: '⚖️ 衡（重量）',
+        label: '衡（重量標準）',
         qinName: '秦斤',
         modName: '克 (g)',
-        factor: 250, // 1 秦斤 = 250 g
-        compareText: '秦代 1 斤 ≈ 250 克（約等於現代 1 公斤的四分之一，比香港街市 1 司馬斤 605 克輕超過一半！）',
-        presets: [{ t: '香港 1 司馬斤 605 g', v: 605 }, { t: '1 公斤 = 1000 g', v: 1000 }, { t: '書包 2500 g', v: 2500 }],
-        funFact: (mod, qin) => `${mod} 克 ＝ 約 <strong>${qin.toFixed(2)} 秦斤</strong>！（難怪古代英雄常說「力舉千斤」，原來秦代 1 斤只有今日 250 克！）`
+        factor: 250,
+        compareText: '秦代一斤約合今 250 克（十六兩為一斤），約等於現代一公斤的四分之一，比香港街市一司馬斤（605 克）輕一半以上。',
+        presets: [{ t: '香港 1 司馬斤 (605 g)', v: 605 }, { t: '現代 1 公斤 (1000 g)', v: 1000 }, { t: '書包 2500 g', v: 2500 }],
+        funFact: (mod, qin) => `${mod} 克 ＝ 約 <strong>${qin.toFixed(2)} 秦斤</strong>（古人形容「力舉千斤」，按秦制換算約合今 250 公斤）。`
       }
     };
 
@@ -2705,7 +2961,7 @@
               ${Object.keys(W3_UNITS).map(k => `<button class="dir-tab ${k === mode ? 'active' : ''}" data-m="${k}" type="button">${W3_UNITS[k].label}</button>`).join('')}
             </div>
             <div style="font-size:13px;color:#5C3B1E;background:#FCEEC9;border-radius:8px;padding:7px 10px;margin-bottom:10px;">
-              💡 ${u.compareText}
+              古今制度對照：${u.compareText}
             </div>
             <div class="w-mod-bar">
               <span style="font-size:12px;font-weight:800;color:#6E1010;">快速試算：</span>
@@ -2715,13 +2971,13 @@
               <div class="conv-box">
                 <label for="convMod">現代單位：${u.modName}</label>
                 <input id="convMod" class="text-input" type="number" step="any" min="0" value="${u.presets[0].v}" />
-                <div style="font-size:11px;color:var(--muted);margin-top:4px;">現代標準（1 現代基準）</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">現代基準長度／容量／重量比例</div>
                 <div class="conv-bar-track"><div class="conv-bar-fill" style="width:100%;background:#1F3C6E;"></div></div>
               </div>
               <div class="conv-box">
                 <label for="convQin">秦朝標準：${u.qinName}</label>
                 <input id="convQin" class="text-input" type="number" step="any" min="0" value="${(u.presets[0].v / u.factor).toFixed(2)}" />
-                <div style="font-size:11px;color:var(--muted);margin-top:4px;">秦代 1 ${u.qinName} 佔現代 1 單位比例</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">一${u.qinName}佔現代基準比例</div>
                 <div class="conv-bar-track"><div class="conv-bar-fill" style="width:${mode === 'len' ? 23.1 : mode === 'vol' ? 20 : 25}%;background:#8F1818;"></div></div>
               </div>
             </div>
@@ -2759,216 +3015,805 @@
       renderConv();
     }
 
-    // --- W4: Interactive 3D Rotatable Great Wall Builder + Time/Labor Tracker ---
-    function mountW4GreatWall(container) {
-      const blocks = [{ type: 'tower' }, { type: 'wall' }];
-      let yaw = -0.58;
-      let pitch = 0.46;
-      let dragging = false;
-      let lastX = 0;
+    // --- W4: True Three.js WebGL 3D Great Wall Construction Simulator ---
+    function createStoneMasonryTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#9D8C72';
+      g.fillRect(0, 0, 256, 256);
+      const rows = 8;
+      const rh = 256 / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = r * rh;
+        const offset = (r % 2) * 32;
+        for (let x = -32; x < 256; x += 64) {
+          const shade = 135 + Math.floor(Math.sin(r * 7 + x) * 18 + ((r * 13 + x) % 17));
+          g.fillStyle = `rgb(${shade + 12}, ${shade}, ${shade - 18})`;
+          g.fillRect(x + offset + 2, y + 2, 60, rh - 4);
+          g.fillStyle = 'rgba(255,248,230,0.14)';
+          g.fillRect(x + offset + 2, y + 2, 60, 3);
+          g.fillStyle = 'rgba(30,20,12,0.22)';
+          g.fillRect(x + offset + 2, y + rh - 5, 60, 3);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 1.5);
+      return tex;
+    }
 
+    function createRoofTileTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#2B2D30';
+      g.fillRect(0, 0, 128, 128);
+      for (let x = 0; x < 128; x += 8) {
+        g.fillStyle = x % 16 === 0 ? '#3C3F45' : '#1E2022';
+        g.fillRect(x, 0, 4, 128);
+      }
+      for (let y = 0; y < 128; y += 16) {
+        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.fillRect(0, y, 128, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+      return tex;
+    }
+
+    function mountW4GreatWall(container) {
+      const MAX_SEGMENTS = 12;
       const BLOCK_META = {
-        wall: { name: '城牆段', months: 8, workers: 2.5, stones: 12, li: 120 },
-        tower: { name: '烽火台', months: 6, workers: 1.5, stones: 8, li: 60 },
-        gate: { name: '雄關城門', months: 14, workers: 4.0, stones: 20, li: 150 }
+        wall: { name: '夯土石砌城牆', months: 9, workers: 2.8, stones: 14, li: 420 },
+        tower: { name: '雙層敵樓烽火台', months: 7, workers: 1.9, stones: 10, li: 260 },
+        gate: { name: '秦制重簷雄關', months: 15, workers: 4.5, stones: 24, li: 380 }
       };
+
+      const blocks = [{ type: 'tower' }, { type: 'wall' }, { type: 'gate' }];
 
       container.innerHTML = `
         <div class="w-interactive">
           <div class="w-mod-bar">
-            <button id="gwAddWall" class="btn btn-primary btn-sm" type="button">🧱 拼砌城牆 (+8個月)</button>
-            <button id="gwAddTower" class="btn btn-gold btn-sm" type="button">🗼 建烽火台 (+6個月)</button>
-            <button id="gwAddGate" class="btn btn-outline btn-sm" type="button">🚪 築關城門 (+14個月)</button>
-            <button id="gwRotL" class="btn btn-outline btn-sm" type="button">↺ 左轉</button>
-            <button id="gwRotR" class="btn btn-outline btn-sm" type="button">↻ 右轉</button>
-            <button id="gwReset" class="btn btn-outline btn-sm" type="button">🗑️ 重建</button>
+            <button id="gwAddWall" class="btn btn-primary btn-sm" type="button">築夯土石牆 (+9個月)</button>
+            <button id="gwAddTower" class="btn btn-gold btn-sm" type="button">建雙層烽火台 (+7個月)</button>
+            <button id="gwAddGate" class="btn btn-outline btn-sm" type="button">築雄關城樓 (+15個月)</button>
+            <button id="gwAutoOrbit" class="btn btn-outline btn-sm" type="button">自動環繞視角</button>
+            <button id="gwReset" class="btn btn-outline btn-sm" type="button">拆除重建</button>
           </div>
           <div class="gw-layout">
-            <div>
-              <canvas id="gwCanvas" width="440" height="260"></canvas>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:4px;text-align:center;">👆 手指或滑鼠左右拖動，可 360° 旋轉檢視立體長城模型</div>
+            <div class="gw-viewport-wrap">
+              <div id="gw3dMount"></div>
+              <div class="gw-hud-overlay">
+                <span class="gw-hud-pill">拖曳旋轉 360°｜滾輪或雙指縮放</span>
+                <div style="display:flex;gap:4px;">
+                  <button id="gwZoomIn" class="ticker-btn" style="pointer-events:auto;background:rgba(24,10,8,0.82);" type="button">拉近</button>
+                  <button id="gwZoomOut" class="ticker-btn" style="pointer-events:auto;background:rgba(24,10,8,0.82);" type="button">拉遠</button>
+                </div>
+              </div>
             </div>
             <div class="gw-stats">
-              <div style="font-family:var(--serif);font-size:15px;font-weight:900;color:#F0C964;">⏳ 萬里長城工程艱辛紀錄</div>
-              <div class="gw-stat-row"><span>已拼砌組件</span><strong id="gwCount">0 段</strong></div>
-              <div class="gw-stat-row"><span>估計累計耗時</span><strong id="gwTime">0 年 0 個月</strong></div>
-              <div class="gw-stat-row"><span>需徵調民工</span><strong id="gwWorkers">0 萬人</strong></div>
-              <div class="gw-stat-row"><span>人手搬運巨石</span><strong id="gwStones">0 萬塊</strong></div>
+              <div>
+                <div style="font-family:var(--serif);font-size:15.5px;font-weight:900;color:#F0C964;margin-bottom:6px;">北疆萬里長城工程紀錄牌</div>
+                <div class="gw-progress-track"><div id="gwProgFill" class="gw-progress-fill" style="width:25%;"></div></div>
+              </div>
+              <div class="gw-stat-row"><span>已築防線段落</span><strong id="gwCount">3 / 12 段</strong></div>
+              <div class="gw-stat-row"><span>連綿邊防里程</span><strong id="gwLi">1060 里</strong></div>
+              <div class="gw-stat-row"><span>累計耗費工期</span><strong id="gwTime">2 年 7 個月</strong></div>
+              <div class="gw-stat-row"><span>徵調服役民工</span><strong id="gwWorkers">9.2 萬人</strong></div>
+              <div class="gw-stat-row"><span>開鑿搬運巨石</span><strong id="gwStones">48 萬塊</strong></div>
               <div id="gwVerdict" class="gw-verdict"></div>
             </div>
           </div>
         </div>
       `;
 
-      const canvas = document.getElementById('gwCanvas');
-      const gCtx = canvas.getContext('2d');
-
       function updateStats() {
-        let m = 0, w = 0, s = 0;
+        let m = 0, w = 0, s = 0, li = 0;
         blocks.forEach(b => {
           const info = BLOCK_META[b.type];
-          m += info.months; w += info.workers; s += info.stones;
+          m += info.months; w += info.workers; s += info.stones; li += info.li;
         });
         const yrs = Math.floor(m / 12), rem = m % 12;
-        document.getElementById('gwCount').textContent = `${blocks.length} / 12 段`;
+        document.getElementById('gwCount').textContent = `${blocks.length} / ${MAX_SEGMENTS} 段`;
+        document.getElementById('gwLi').textContent = `${li.toLocaleString()} 里`;
         document.getElementById('gwTime').textContent = yrs > 0 ? `${yrs} 年 ${rem} 個月` : `${rem} 個月`;
         document.getElementById('gwWorkers').textContent = `${w.toFixed(1)} 萬人`;
         document.getElementById('gwStones').textContent = `${s} 萬塊`;
+        document.getElementById('gwProgFill').style.width = `${Math.min(100, (blocks.length / MAX_SEGMENTS) * 100)}%`;
+
         const verdict = document.getElementById('gwVerdict');
-        if (m < 24) {
-          verdict.textContent = '🏗️ 工程剛起步！古代沒有吊車與貨車，每塊巨石都要靠民工徒手扛上陡峭山脊。';
-        } else if (m < 72) {
-          verdict.textContent = '⚠️ 工程已耗時數年！無數農民被迫離開家園服「徭役」，在嚴寒與酷暑中艱苦築城。';
+        if (m < 36) {
+          verdict.textContent = '初段防線成形：北方崇山峻嶺絕壁陡峭，全無機械輔助，每塊數百斤青石皆由民工以滾木與麻繩肩扛上山。';
+        } else if (m < 84) {
+          verdict.textContent = '工期已逾數載：將軍蒙恬率三十萬大軍與無數民工長年戍守塞外，嚴寒缺糧，無數家庭被迫骨肉分離。';
         } else {
-          verdict.textContent = '🔥 歷時近十年！雖建成抵禦匈奴的雄偉防線，背後卻是數十萬百姓的血汗與眼淚！';
+          verdict.textContent = '歷時近十年之浩大國防工程：西起臨洮、東至遼東的萬里長城雖成功阻擋匈奴鐵騎，卻亦耗盡民力，留下沉痛歷史記憶。';
         }
       }
 
-      // Lightweight 3D perspective box projector
-      function project3D(x, y, z) {
-        const cy = Math.cos(yaw), sy = Math.sin(yaw);
-        const cp = Math.cos(pitch), sp = Math.sin(pitch);
-        const rx = x * cy - z * sy;
-        const rz = x * sy + z * cy;
-        const ry = y * cp - rz * sp;
-        const rz2 = y * sp + rz * cp + 15;
-        const fov = 340;
-        return {
-          x: canvas.width / 2 + (rx * fov) / Math.max(2, rz2),
-          y: canvas.height / 2 + 24 - (ry * fov) / Math.max(2, rz2),
-          z: rz2
-        };
+      const mountEl = document.getElementById('gw3dMount');
+      if (typeof THREE === 'undefined') {
+        mountEl.innerHTML = '<div style="color:#FCE8A6;padding:24px;text-align:center;">正在載入 3D 引擎，請檢查網絡後重試。</div>';
+        updateStats();
+        return;
       }
 
-      function makeBoxFaces(cx, cy, cz, w, h, d, colors) {
-        const hw = w / 2, hh = h / 2, hd = d / 2;
-        const pts = [
-          [cx - hw, cy - hh, cz - hd], [cx + hw, cy - hh, cz - hd],
-          [cx + hw, cy + hh, cz - hd], [cx - hw, cy + hh, cz - hd],
-          [cx - hw, cy - hh, cz + hd], [cx + hw, cy - hh, cz + hd],
-          [cx + hw, cy + hh, cz + hd], [cx - hw, cy + hh, cz + hd]
-        ].map(p => project3D(p[0], p[1], p[2]));
+      // --- Three.js Scene Setup ---
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x2A1813);
+      scene.fog = new THREE.FogExp2(0x331D16, 0.022);
 
-        const defs = [
-          { idx: [4, 5, 6, 7], col: colors.front },
-          { idx: [0, 3, 2, 1], col: colors.back },
-          { idx: [3, 7, 6, 2], col: colors.top },
-          { idx: [1, 2, 6, 5], col: colors.right },
-          { idx: [0, 4, 7, 3], col: colors.left }
-        ];
-        return defs.map(f => ({
-          pts: f.idx.map(i => pts[i]),
-          col: f.col,
-          z: f.idx.reduce((a, i) => a + pts[i].z, 0) / 4
-        }));
+      const width = mountEl.clientWidth || 460;
+      const height = mountEl.clientHeight || 295;
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 160);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      mountEl.appendChild(renderer.domElement);
+
+      // Golden-hour northern frontier lighting
+      const hemiLight = new THREE.HemisphereLight(0xFBE3B5, 0x3D281C, 0.72);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xFFD28A, 1.28);
+      sunLight.position.set(14, 19, 11);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 1024;
+      sunLight.shadow.mapSize.height = 1024;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 55;
+      const d = 16;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      scene.add(sunLight);
+
+      const rimLight = new THREE.DirectionalLight(0x7FA6C9, 0.38);
+      rimLight.position.set(-12, 8, -14);
+      scene.add(rimLight);
+
+      // Distant Glowing Sunset Sun Disc
+      const sunDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(2.6, 20, 20),
+        new THREE.MeshBasicMaterial({ color: 0xF6B95E, fog: false })
+      );
+      sunDisc.position.set(24, 13, -34);
+      scene.add(sunDisc);
+
+      // Mountain Ridge Mathematical Spine
+      function ridgeZ(x) {
+        return Math.sin(x * 0.28) * 2.45 + Math.cos(x * 0.14) * 0.85;
+      }
+      function ridgeY(x) {
+        return 1.85 + Math.sin(x * 0.34 + 0.6) * 0.95 + Math.cos(x * 0.19) * 0.55;
+      }
+      function terrainHeight(x, z) {
+        const rz = ridgeZ(x);
+        const ry = ridgeY(x);
+        const dist = Math.abs(z - rz);
+        const ridgeProfile = ry * Math.exp(-Math.pow(dist / 3.35, 1.55));
+        const ruggedNoise =
+          Math.sin(x * 0.9 + z * 0.7) * 0.24 +
+          Math.cos(x * 1.7 - z * 1.3) * 0.14 +
+          Math.sin(x * 0.35 - z * 0.45) * 0.45;
+        return Math.max(-1.6, ridgeProfile + ruggedNoise * Math.min(1, dist * 0.42 + 0.18) - 0.65);
       }
 
-      function render3D() {
-        gCtx.clearRect(0, 0, canvas.width, canvas.height);
-        // Distant mountain silhouette
-        gCtx.fillStyle = 'rgba(42, 22, 18, 0.55)';
-        gCtx.beginPath();
-        gCtx.moveTo(0, 260); gCtx.lineTo(70, 130); gCtx.lineTo(175, 185);
-        gCtx.lineTo(285, 105); gCtx.lineTo(385, 165); gCtx.lineTo(440, 125);
-        gCtx.lineTo(440, 260); gCtx.closePath(); gCtx.fill();
+      // Build High-Detail Vertex-Colored 3D Mountain Range
+      const terrainGeo = new THREE.PlaneGeometry(36, 26, 108, 76);
+      terrainGeo.rotateX(-Math.PI / 2);
+      const posAttr = terrainGeo.attributes.position;
+      const colors = [];
+      const cValley = new THREE.Color(0x2D3A27);
+      const cSlope = new THREE.Color(0x6C5037);
+      const cPeak = new THREE.Color(0x9E876B);
+      const tmpCol = new THREE.Color();
 
-        const faces = [];
-        // Base mountain ridge platform
-        faces.push(...makeBoxFaces(0, -1.35, 0, 11.5, 0.5, 4.2, {
-          top: '#6B5335', front: '#4E3A24', back: '#3D2D1B', left: '#453320', right: '#5A442B'
-        }));
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const vy = terrainHeight(vx, vz);
+        posAttr.setY(i, vy);
 
-        // Render Great Wall segments winding along the ridge
-        const startX = -((blocks.length - 1) * 0.92) / 2;
-        blocks.forEach((b, i) => {
-          const x = startX + i * 0.92;
-          const z = Math.sin(i * 0.65) * 0.85;
-          const elev = Math.sin(i * 0.55) * 0.25;
-          const stoneCols = { top: '#D8C7A8', front: '#B6A281', back: '#8F7D61', left: '#9E8B6D', right: '#C6B392' };
-          if (b.type === 'wall') {
-            faces.push(...makeBoxFaces(x, -0.5 + elev, z, 0.9, 1.15, 0.72, stoneCols));
-            // Battlements (垛口)
-            faces.push(...makeBoxFaces(x - 0.22, 0.22 + elev, z + 0.26, 0.24, 0.3, 0.16, { top: '#E8D9BC', front: '#C9B594', back: '#8F7D61', left: '#A99677', right: '#D4C2A3' }));
-            faces.push(...makeBoxFaces(x + 0.22, 0.22 + elev, z + 0.26, 0.24, 0.3, 0.16, { top: '#E8D9BC', front: '#C9B594', back: '#8F7D61', left: '#A99677', right: '#D4C2A3' }));
-          } else if (b.type === 'tower') {
-            faces.push(...makeBoxFaces(x, -0.1 + elev, z, 1.05, 1.95, 1.05, { top: '#DFCFAF', front: '#BBA683', back: '#8B795C', left: '#9D8A6B', right: '#CCB896' }));
-            // Signal fire beacon on top!
-            faces.push(...makeBoxFaces(x, 1.05 + elev, z, 0.35, 0.35, 0.35, { top: '#FDE047', front: '#EA580C', back: '#B91C1C', left: '#DC2626', right: '#F97316' }));
-          } else {
-            // Imperial fortress gate
-            faces.push(...makeBoxFaces(x, -0.05 + elev, z, 1.15, 2.05, 1.1, stoneCols));
-            faces.push(...makeBoxFaces(x, 1.18 + elev, z, 1.32, 0.42, 1.25, { top: '#8F1818', front: '#7F1515', back: '#5C0D0D', left: '#6E1010', right: '#9C1B1B' }));
+        const t = Math.max(0, Math.min(1, (vy + 0.8) / 3.4));
+        if (t < 0.45) {
+          tmpCol.copy(cValley).lerp(cSlope, t / 0.45);
+        } else {
+          tmpCol.copy(cSlope).lerp(cPeak, (t - 0.45) / 0.55);
+        }
+        colors.push(tmpCol.r, tmpCol.g, tmpCol.b);
+      }
+      terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      terrainGeo.computeVertexNormals();
+
+      const terrainMesh = new THREE.Mesh(
+        terrainGeo,
+        new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.92,
+          metalness: 0.04,
+          flatShading: true
+        })
+      );
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+
+      // Distant Northern Mountain Silhouettes
+      for (let i = 0; i < 9; i++) {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(4.5 + (i % 3) * 1.8, 6.5 + (i % 4) * 1.6, 7),
+          new THREE.MeshStandardMaterial({ color: 0x3A241C, roughness: 1, flatShading: true })
+        );
+        cone.position.set(-22 + i * 5.6, 1.4, -15 - (i % 3) * 3.5);
+        scene.add(cone);
+      }
+
+      // Shared Architectural Materials
+      const stoneTex = createStoneMasonryTexture();
+      const roofTex = createRoofTileTexture();
+      const stoneMat = new THREE.MeshStandardMaterial({
+        map: stoneTex,
+        bumpMap: stoneTex,
+        bumpScale: 0.07,
+        roughness: 0.84,
+        metalness: 0.06
+      });
+      const walkwayMat = new THREE.MeshStandardMaterial({ color: 0x7E705C, roughness: 0.9 });
+      const darkArchMat = new THREE.MeshStandardMaterial({ color: 0x17100D, roughness: 1 });
+      const lacquerRedMat = new THREE.MeshStandardMaterial({ color: 0x8B1A1A, roughness: 0.55 });
+      const roofTileMat = new THREE.MeshStandardMaterial({ map: roofTex, bumpMap: roofTex, bumpScale: 0.05, roughness: 0.72 });
+      const goldAccentMat = new THREE.MeshStandardMaterial({ color: 0xE8BE5A, roughness: 0.35, metalness: 0.65 });
+      const stakeMat = new THREE.MeshStandardMaterial({ color: 0xC49A45, roughness: 0.8, transparent: true, opacity: 0.55 });
+
+      // 12 Ridge Stations along the mountain spine
+      const stations = [];
+      for (let i = 0; i < MAX_SEGMENTS; i++) {
+        const sx = -9.9 + i * 1.8;
+        const sz = ridgeZ(sx);
+        const sy = terrainHeight(sx, sz);
+        const dx = 0.2;
+        const dz = ridgeZ(sx + dx) - ridgeZ(sx - dx);
+        const angle = Math.atan2(dz, dx * 2);
+        stations.push({ x: sx, y: sy, z: sz, angle });
+      }
+
+      const wallGroup = new THREE.Group();
+      scene.add(wallGroup);
+      const stakeGroup = new THREE.Group();
+      scene.add(stakeGroup);
+
+      const animatedRisers = [];
+      const beaconFlames = [];
+      const dustParticles = [];
+
+      function spawnDust(pos) {
+        for (let i = 0; i < 10; i++) {
+          const p = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.11 + Math.random() * 0.08, 0),
+            new THREE.MeshStandardMaterial({ color: 0xD9C6A5, transparent: true, opacity: 0.82, roughness: 1 })
+          );
+          p.position.set(pos.x + (Math.random() - 0.5) * 0.9, pos.y + 0.2, pos.z + (Math.random() - 0.5) * 0.9);
+          scene.add(p);
+          dustParticles.push({
+            mesh: p,
+            vx: (Math.random() - 0.5) * 0.03,
+            vy: 0.025 + Math.random() * 0.03,
+            vz: (Math.random() - 0.5) * 0.03,
+            life: 1.0
+          });
+        }
+      }
+
+      // Build Crenellated Curtain Wall connecting stationA -> stationB
+      function buildCurtainWallMesh(stA, stB) {
+        const g = new THREE.Group();
+        const midX = (stA.x + stB.x) / 2;
+        const midY = (stA.y + stB.y) / 2;
+        const midZ = (stA.z + stB.z) / 2;
+        const dx = stB.x - stA.x;
+        const dy = stB.y - stA.y;
+        const dz = stB.z - stA.z;
+        const horizLen = Math.sqrt(dx * dx + dz * dz) + 0.26;
+        const yawAngle = Math.atan2(dz, dx);
+        const slopeAngle = Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
+
+        g.position.set(midX, midY, midZ);
+        g.rotation.y = -yawAngle;
+
+        const sloped = new THREE.Group();
+        sloped.rotation.z = slopeAngle;
+        g.add(sloped);
+
+        // Main stone wall body
+        const body = new THREE.Mesh(new THREE.BoxGeometry(horizLen, 1.35, 0.86), stoneMat);
+        body.position.y = 0.52;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        sloped.add(body);
+
+        // Paved walkway (馬道)
+        const road = new THREE.Mesh(new THREE.BoxGeometry(horizLen, 0.08, 0.68), walkwayMat);
+        road.position.y = 1.21;
+        sloped.add(road);
+
+        // North & South Crenellated Parapets + Merlons (垛口)
+        [-0.35, 0.35].forEach(zOff => {
+          const parapet = new THREE.Mesh(new THREE.BoxGeometry(horizLen, 0.22, 0.14), stoneMat);
+          parapet.position.set(0, 1.30, zOff);
+          parapet.castShadow = true;
+          sloped.add(parapet);
+
+          const count = Math.max(3, Math.floor(horizLen / 0.42));
+          for (let m = 0; m < count; m++) {
+            const mx = -horizLen / 2 + 0.22 + m * ((horizLen - 0.44) / Math.max(1, count - 1));
+            const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.15), stoneMat);
+            merlon.position.set(mx, 1.52, zOff);
+            merlon.castShadow = true;
+            sloped.add(merlon);
           }
         });
 
-        // Painter's algorithm sort (back to front)
-        faces.sort((a, b) => b.z - a.z);
-        faces.forEach(f => {
-          gCtx.beginPath();
-          gCtx.moveTo(f.pts[0].x, f.pts[0].y);
-          for (let i = 1; i < f.pts.length; i++) gCtx.lineTo(f.pts[i].x, f.pts[i].y);
-          gCtx.closePath();
-          gCtx.fillStyle = f.col;
-          gCtx.fill();
-          gCtx.strokeStyle = 'rgba(40, 24, 16, 0.45)';
-          gCtx.lineWidth = 0.8;
-          gCtx.stroke();
+        return g;
+      }
+
+      // Build 2-Story Qin Beacon Watchtower (雙層敵樓烽火台)
+      function buildWatchtowerMesh(st) {
+        const g = new THREE.Group();
+        g.position.set(st.x, st.y, st.z);
+        g.rotation.y = -st.angle;
+
+        // Tapered stone tower base
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.94, 2.05, 4), stoneMat);
+        base.rotation.y = Math.PI / 4;
+        base.position.y = 0.88;
+        base.castShadow = true;
+        base.receiveShadow = true;
+        g.add(base);
+
+        // Upper stone platform cornice
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 1.42), stoneMat);
+        deck.position.y = 1.96;
+        deck.castShadow = true;
+        g.add(deck);
+
+        // Arched embrasure windows (箭窗) on 4 faces
+        for (let side = 0; side < 4; side++) {
+          const winGroup = new THREE.Group();
+          winGroup.rotation.y = (side * Math.PI) / 2;
+          [-0.26, 0.26].forEach(xo => {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.34, 0.08), darkArchMat);
+            win.position.set(xo, 1.35, 0.56);
+            winGroup.add(win);
+          });
+          g.add(winGroup);
+        }
+
+        // Crenellations around watchtower top
+        for (let side = 0; side < 4; side++) {
+          const cg = new THREE.Group();
+          cg.rotation.y = (side * Math.PI) / 2;
+          for (let k = -1; k <= 1; k++) {
+            const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.14), stoneMat);
+            merlon.position.set(k * 0.42, 2.16, 0.64);
+            merlon.castShadow = true;
+            cg.add(merlon);
+          }
+          g.add(cg);
+        }
+
+        // Qin Watchtower Timber Pavilion & Tiled Roof
+        [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].forEach(([px, pz]) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.62, 8), lacquerRedMat);
+          post.position.set(px, 2.34, pz);
+          g.add(post);
+        });
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.96, 0.52, 4), roofTileMat);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.86;
+        roof.castShadow = true;
+        g.add(roof);
+
+        // Live Beacon Brazier & Flickering 3D Flame
+        const brazier = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 10), darkArchMat);
+        brazier.position.set(0.46, 2.15, 0.46);
+        g.add(brazier);
+
+        const flameMat = new THREE.MeshBasicMaterial({ color: 0xFF7A18 });
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.45, 8), flameMat);
+        flame.position.set(0.46, 2.44, 0.46);
+        g.add(flame);
+
+        const fireLight = new THREE.PointLight(0xFF8C24, 1.1, 5.5);
+        fireLight.position.set(0.46, 2.55, 0.46);
+        g.add(fireLight);
+
+        beaconFlames.push({ flame, fireLight, phase: Math.random() * Math.PI * 2 });
+        return g;
+      }
+
+      // Build Grand Qin Fortress Pass Gatehouse (秦制重簷雄關城樓)
+      function buildFortressGateMesh(st) {
+        const g = new THREE.Group();
+        g.position.set(st.x, st.y, st.z);
+        g.rotation.y = -st.angle;
+
+        // Massive stone gatehouse bastion
+        const bastion = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.85, 1.55), stoneMat);
+        bastion.position.y = 0.78;
+        bastion.castShadow = true;
+        bastion.receiveShadow = true;
+        g.add(bastion);
+
+        // Dark vaulted gate tunnel through the pass
+        const arch = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.95, 1.62), darkArchMat);
+        arch.position.y = 0.48;
+        g.add(arch);
+
+        // Vermilion Palace Gate Hall (城樓木構殿身)
+        const hall = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.68, 1.12), lacquerRedMat);
+        hall.position.y = 2.02;
+        hall.castShadow = true;
+        g.add(hall);
+
+        // Lower Eave Roof (下層飛簷)
+        const lowerRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.28, 0.32, 4), roofTileMat);
+        lowerRoof.rotation.y = Math.PI / 4;
+        lowerRoof.position.y = 2.42;
+        lowerRoof.castShadow = true;
+        g.add(lowerRoof);
+
+        // Upper Hipped Imperial Roof (重簷廡殿頂)
+        const upperHall = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.36, 0.78), lacquerRedMat);
+        upperHall.position.y = 2.68;
+        g.add(upperHall);
+
+        const upperRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 1.04, 0.48, 4), roofTileMat);
+        upperRoof.rotation.y = Math.PI / 4;
+        upperRoof.position.y = 3.06;
+        upperRoof.castShadow = true;
+        g.add(upperRoof);
+
+        // Golden Roof Ridge Finials (鎏金脊飾)
+        const ridgeBar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.09, 0.09), goldAccentMat);
+        ridgeBar.position.y = 3.31;
+        g.add(ridgeBar);
+
+        return g;
+      }
+
+      function rebuildWallScene(animateLast = false) {
+        while (wallGroup.children.length) wallGroup.remove(wallGroup.children[0]);
+        while (stakeGroup.children.length) stakeGroup.remove(stakeGroup.children[0]);
+        beaconFlames.length = 0;
+
+        // Surveyor stakes on unbuilt ridge stations
+        for (let i = blocks.length; i < MAX_SEGMENTS; i++) {
+          const st = stations[i];
+          const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.65, 6), stakeMat);
+          stake.position.set(st.x, st.y + 0.3, st.z);
+          stakeGroup.add(stake);
+        }
+
+        blocks.forEach((b, idx) => {
+          const st = stations[idx];
+          let node;
+          // Always connect adjacent stations with a sloped stone curtain wall!
+          if (idx > 0) {
+            const connector = buildCurtainWallMesh(stations[idx - 1], st);
+            wallGroup.add(connector);
+            if (animateLast && idx === blocks.length - 1) {
+              connector.scale.y = 0.05;
+              animatedRisers.push(connector);
+            }
+          }
+
+          if (b.type === 'tower') {
+            node = buildWatchtowerMesh(st);
+          } else if (b.type === 'gate') {
+            node = buildFortressGateMesh(st);
+          } else {
+            // Standalone wall cap / bastion pier at station
+            node = new THREE.Group();
+            node.position.set(st.x, st.y, st.z);
+            node.rotation.y = -st.angle;
+            const pier = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.42, 0.94), stoneMat);
+            pier.position.y = 0.56;
+            pier.castShadow = true;
+            pier.receiveShadow = true;
+            node.add(pier);
+          }
+
+          wallGroup.add(node);
+          if (animateLast && idx === blocks.length - 1) {
+            node.scale.y = 0.05;
+            animatedRisers.push(node);
+            spawnDust(st);
+          }
         });
       }
 
-      function addBlock(type) {
-        if (blocks.length >= 12) return alert('你已經拼砌滿 12 段萬里長城！看看旁邊驚人的耗時與民工數字吧！');
-        blocks.push({ type });
-        updateStats();
-        render3D();
+      // Smooth Spherical Orbit Camera Controller
+      const orbit = {
+        theta: 0.42,
+        phi: 0.96,
+        radius: 15.5,
+        targetX: -5.5,
+        autoRotate: false,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      function focusLatestStation() {
+        const focusIdx = Math.max(0, blocks.length - 1);
+        const midIdx = Math.floor(focusIdx * 0.55);
+        orbit.targetX = stations[midIdx].x;
       }
 
-      document.getElementById('gwAddWall').addEventListener('click', () => addBlock('wall'));
-      document.getElementById('gwAddTower').addEventListener('click', () => addBlock('tower'));
-      document.getElementById('gwAddGate').addEventListener('click', () => addBlock('gate'));
-      document.getElementById('gwRotL').addEventListener('click', () => { yaw -= 0.3; render3D(); });
-      document.getElementById('gwRotR').addEventListener('click', () => { yaw += 0.3; render3D(); });
-      document.getElementById('gwReset').addEventListener('click', () => { blocks.length = 0; blocks.push({ type: 'tower' }); updateStats(); render3D(); });
-
-      canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-      canvas.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        yaw += (e.clientX - lastX) * 0.012;
-        lastX = e.clientX;
-        render3D();
+      mountEl.addEventListener('pointerdown', e => {
+        orbit.dragging = true;
+        orbit.autoRotate = false;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        mountEl.setPointerCapture(e.pointerId);
       });
-      ['pointerup', 'pointercancel'].forEach(ev => canvas.addEventListener(ev, () => { dragging = false; }));
+      mountEl.addEventListener('pointermove', e => {
+        if (!orbit.dragging) return;
+        const dx = e.clientX - orbit.lastX;
+        const dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.theta -= dx * 0.0085;
+        orbit.phi = Math.max(0.38, Math.min(1.36, orbit.phi - dy * 0.0065));
+      });
+      ['pointerup', 'pointercancel'].forEach(ev => {
+        mountEl.addEventListener(ev, () => { orbit.dragging = false; });
+      });
+      mountEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        orbit.radius = Math.max(7.5, Math.min(26, orbit.radius + e.deltaY * 0.012));
+      }, { passive: false });
+
+      function addSegment(type) {
+        if (blocks.length >= MAX_SEGMENTS) {
+          alert('十二段北疆長城防線已全線貫通！請觀察右方累計的十年工期與數十萬民工紀錄。');
+          return;
+        }
+        blocks.push({ type });
+        updateStats();
+        focusLatestStation();
+        rebuildWallScene(true);
+      }
+
+      document.getElementById('gwAddWall').addEventListener('click', () => addSegment('wall'));
+      document.getElementById('gwAddTower').addEventListener('click', () => addSegment('tower'));
+      document.getElementById('gwAddGate').addEventListener('click', () => addSegment('gate'));
+      document.getElementById('gwAutoOrbit').addEventListener('click', e => {
+        orbit.autoRotate = !orbit.autoRotate;
+        e.target.textContent = orbit.autoRotate ? '停止環繞' : '自動環繞視角';
+      });
+      document.getElementById('gwZoomIn').addEventListener('click', () => { orbit.radius = Math.max(7.5, orbit.radius - 2.2); });
+      document.getElementById('gwZoomOut').addEventListener('click', () => { orbit.radius = Math.min(26, orbit.radius + 2.2); });
+      document.getElementById('gwReset').addEventListener('click', () => {
+        blocks.length = 0;
+        blocks.push({ type: 'tower' });
+        updateStats();
+        focusLatestStation();
+        rebuildWallScene(true);
+      });
+
+      let lookAtX = orbit.targetX;
+      let alive = true;
+      let rafId = null;
+
+      function animate(now) {
+        if (!alive) return;
+        rafId = requestAnimationFrame(animate);
+
+        if (orbit.autoRotate) orbit.theta += 0.0045;
+        lookAtX += (orbit.targetX - lookAtX) * 0.07;
+        const lookAtZ = ridgeZ(lookAtX) * 0.5;
+        const lookAtY = ridgeY(lookAtX) * 0.75;
+
+        camera.position.set(
+          lookAtX + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
+          lookAtY + orbit.radius * Math.cos(orbit.phi),
+          lookAtZ + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+        );
+        camera.lookAt(lookAtX, lookAtY + 0.5, lookAtZ);
+
+        // Animate rising segments
+        for (let i = animatedRisers.length - 1; i >= 0; i--) {
+          const obj = animatedRisers[i];
+          obj.scale.y += (1 - obj.scale.y) * 0.16;
+          if (Math.abs(1 - obj.scale.y) < 0.01) {
+            obj.scale.y = 1;
+            animatedRisers.splice(i, 1);
+          }
+        }
+
+        // Flicker beacon flames
+        beaconFlames.forEach(bf => {
+          const s = 0.88 + Math.sin(now * 0.014 + bf.phase) * 0.18;
+          bf.flame.scale.set(s, 0.85 + Math.cos(now * 0.019 + bf.phase) * 0.25, s);
+          bf.fireLight.intensity = 0.95 + Math.sin(now * 0.016 + bf.phase) * 0.3;
+        });
+
+        // Construction stone dust particles
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const dp = dustParticles[i];
+          dp.mesh.position.x += dp.vx;
+          dp.mesh.position.y += dp.vy;
+          dp.mesh.position.z += dp.vz;
+          dp.life -= 0.024;
+          dp.mesh.material.opacity = Math.max(0, dp.life);
+          if (dp.life <= 0) {
+            scene.remove(dp.mesh);
+            dp.mesh.geometry.dispose();
+            dp.mesh.material.dispose();
+            dustParticles.splice(i, 1);
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      const onResize = () => {
+        if (!mountEl || !alive) return;
+        const w = mountEl.clientWidth || 460;
+        const h = mountEl.clientHeight || 295;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', onResize);
+
+      w4CleanupFn = () => {
+        alive = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', onResize);
+        stoneTex.dispose();
+        roofTex.dispose();
+        terrainGeo.dispose();
+        renderer.dispose();
+      };
 
       updateStats();
-      render3D();
+      focusLatestStation();
+      rebuildWallScene(false);
+      animate(performance.now());
     }
 
-    // --- W5 & W6: 8-Page Illustrated AI Storybooks ---
+    // --- W5 & W6: 7-Page Gongbi Historical Illustrated Storybooks ---
     const STORYBOOKS = {
       topic_5: {
-        bookTitle: '📖 AI 歷史繪本：《咸陽煙火與東海仙舟》（共 8 頁）',
+        bookTitle: '歷史工筆繪本：《咸陽煙火與東海仙舟》（全七卷）',
         pages: [
-          { title: '第一頁：咸陽宮裡的爭論', bg: '#3B1512', icon: '📜', artDesc: '朝堂議政・竹簡堆山', text: '秦朝剛剛統一，朝堂上卻吵得不可開交。許多儒生拿著古老的《詩經》與《尚書》，批評秦始皇的新法令太過嚴厲，應該恢復古代的分封制度。', spoken: '秦朝啱啱統一，朝堂上面就嘈到拆天。好多儒生拎住古書，批評秦始皇嘅新法令太嚴格，話應該行返古代舊制。' },
-          { title: '第二頁：震怒的始皇帝', bg: '#4A0F0F', icon: '👑', artDesc: '龍顏大怒・下旨嚴懲', text: '秦始皇聽了勃然大怒！他認為這些讀書人「以古非今」，會動搖好不容易才建立的帝國。丞相李斯於是獻計：只要把民間藏書全部燒掉，就沒人敢反對了！', spoken: '秦始皇聽到好嬲！佢覺得班讀書人成日借古諷今，會動搖江山。丞相李斯就獻計，話燒晒民間嘅書就冇人敢反對！' },
-          { title: '第三頁：衝天火光——焚書', bg: '#7C1D13', icon: '🔥', artDesc: '竹簡焚燒・火光沖天', text: '一聲令下，全國各地燃起大火！民間私藏的諸子百家典籍被投入火海。只有醫藥、占卜、種植等實用書籍和秦國官史得以保留。', spoken: '一聲令下，全國各地燒起大火！民間私藏嘅諸子百家典籍被丟落火海，只有醫藥、占卜、種植同秦史可以留低。' },
-          { title: '第四頁：咸陽城外的悲劇——坑儒', bg: '#2B1416', icon: '⚠️', artDesc: '思想禁錮・四百儒生', text: '不久後，有方士和儒生在背後議論秦始皇的殘暴，甚至騙說能煉出仙藥後逃跑。秦始皇震怒之下，在咸陽坑殺了四百六十多名學者，令天下讀書人噤若寒蟬。', spoken: '冇耐之後，有儒生同方士喺背後議論秦始皇，秦始皇一怒之下，喺咸陽坑殺咗四百六十幾個學者，嚇到天下人唔敢再出聲。' },
-          { title: '第五頁：擁有天下，卻害怕死亡', bg: '#1F1B2E', icon: '🌙', artDesc: '深夜宮燈・畏懼老去', text: '轉眼來到晚年，秦始皇雖然擁有全中國，卻和普通人一樣害怕衰老與死亡。每當夜深人靜，他總在想：「如果朕能長生不老，永遠統治大秦該多好！」', spoken: '去到晚年，秦始皇雖然擁有全天下，但同普通人一樣好驚死。佢每晚都諗：如果朕可以長生不老，永遠做皇帝就好啦！' },
-          { title: '第六頁：徐福獻計尋三仙山', bg: '#1A3447', icon: '⛰️', artDesc: '蓬萊方丈・海上仙山', text: '這時，方士徐福進宮奏報：「東海上有蓬萊、方丈、瀛洲三座仙山，住著神仙，擁有長生不老藥！」秦始皇大喜過望，立刻賜給徐福大量黃金與糧食。', spoken: '呢個時候，方士徐福入宮話東海有蓬萊、方丈、瀛洲三座仙山，上面有長生不老藥！秦始皇開心到即刻撥出大量黃金同糧食。' },
-          { title: '第七頁：揚帆東海，一去不回', bg: '#152C3D', icon: '⛵', artDesc: '千帆出海・茫茫大海', text: '徐福帶著數千名童男童女和工匠，浩浩蕩蕩乘大船出海，卻從此一去不回。秦始皇自己亦多次出外巡遊求仙，花費了無數金錢與民力，百姓苦不堪言。', spoken: '徐福帶住幾千個童男童女乘大船出海，點知一去冇回頭。秦始皇仲多次巡遊搵神仙，勞民傷財，搞到百姓苦不堪言。' },
-          { title: '第八頁：歷史小思考', bg: '#381B14', icon: '⚖️', artDesc: '以史為鑑・獨立思考', text: '焚書坑儒摧殘了珍貴的文化典籍，求仙問藥耗盡了國家財力。如果你是當時的百姓，看著熊熊大火與出海的仙船，你會有什麼感受呢？', spoken: '焚書坑儒摧殘咗珍貴嘅文化，求仙問藥又耗盡國力。如果你係當時嘅百姓，睇住大火同出海嘅船，你會有咩感受呢？' }
+          {
+            vol: '第一卷',
+            title: '朝堂上的古今之爭',
+            img: 'img/w5_1.jpg',
+            artDesc: '咸陽宮議政・博士激辯',
+            text: '秦朝初建，咸陽宮大殿上卻爭論不休。許多儒生手執古老竹簡，引用《詩經》《尚書》批評秦始皇的新法令過於嚴苛，主張恢復周朝的分封制度。',
+            spoken: '秦朝啱啱統一，咸陽宮大殿上面就嘈到拆天。好多儒生拎住古書竹簡，批評秦始皇嘅新法令太嚴格，話應該行返周朝嘅分封舊制。'
+          },
+          {
+            vol: '第二卷',
+            title: '龍顏震怒與李斯獻策',
+            img: 'img/w5_2.jpg',
+            artDesc: '丞相奏議・下詔禁書',
+            text: '秦始皇聽後勃然大怒，認為讀書人「以古非今」會動搖剛剛統一的天下。丞相李斯隨即上奏：若要統一思想，必須收繳並燒毀民間私藏的百家典籍！',
+            spoken: '秦始皇聽到好嬲，覺得班讀書人借古諷今會動搖江山。丞相李斯於是獻計：如果想統一思想，就要燒晒民間私藏嘅百家典籍！'
+          },
+          {
+            vol: '第三卷',
+            title: '衝天火光——焚書令下',
+            img: 'img/w5_3.jpg',
+            artDesc: '竹簡投火・僅留醫卜農書',
+            text: '詔令頒布全國，無數珍貴的《詩》《書》與諸子百家竹簡被投入熊熊烈火之中；唯有醫藥、占卜、種植等實用書籍與秦國官史被裝入木箱保留下來。',
+            spoken: '詔令一出，無數珍貴嘅百家竹簡被丟落烈火入面燒毀；只有醫藥、占卜、種植呢類實用書同秦史先至留得低。'
+          },
+          {
+            vol: '第四卷',
+            title: '咸陽城外的悲劇——坑儒',
+            img: 'img/w5_4.jpg',
+            artDesc: '思想禁錮・四百餘儒生受難',
+            text: '不久後，有方士與儒生在背後批評秦始皇專斷殘暴。秦始皇震怒之下，下令在咸陽審訊並坑殺四百六十多名學者，從此天下讀書人噤若寒蟬，古代文化遭受重創。',
+            spoken: '冇耐之後，有方士同儒生喺背後議論朝政，秦始皇一怒之下喺咸陽坑殺咗四百六十幾個學者，令天下讀書人唔敢再出聲，文化受到極大摧殘。'
+          },
+          {
+            vol: '第五卷',
+            title: '擁有天下，卻畏懼死亡',
+            img: 'img/w5_5.jpg',
+            artDesc: '高台望月・渴求長生',
+            text: '步入晚年的秦始皇雖然掌握至高無上的皇權，卻對衰老與死亡充滿恐懼。每當夜登高台仰望明月，他總渴望能尋得神仙妙藥，永遠統治大秦帝國。',
+            spoken: '去到晚年，秦始皇雖然擁有全天下，但好驚衰老同死亡。每晚企喺高台望住明月，佢都好想搵到長生不老藥，永遠統治大秦帝國。'
+          },
+          {
+            vol: '第六卷',
+            title: '徐福上奏東海三仙山',
+            img: 'img/w5_6.jpg',
+            artDesc: '蓬萊方丈瀛洲・仙山幻影',
+            text: '方士徐福進宮奏報：「東海雲霧深處有蓬萊、方丈、瀛洲三座仙山，山中神仙藏有長生不老藥！」秦始皇深信不疑，不惜耗費巨資為他打造龐大船隊。',
+            spoken: '呢個時候，方士徐福入宮話東海有蓬萊、方丈、瀛洲三座仙山，上面有長生不老藥！秦始皇深信不疑，即刻動用巨資幫佢打造大船隊。'
+          },
+          {
+            vol: '第七卷',
+            title: '千帆出海，勞民傷財',
+            img: 'img/w5_7.jpg',
+            artDesc: '樓船遠航・一去不返',
+            text: '徐福率領數千名童男童女與百工匠人揚帆出海，自此渺無音訊；秦始皇亦多次巡遊求仙，耗盡民脂民膏，最終在巡遊途中病逝於沙丘。這段歷史留給後人深深的反思。',
+            spoken: '徐福帶住幾千個童男童女揚帆出海，自此一去冇回頭；秦始皇多次巡遊求仙，勞民傷財，最後亦喺巡遊途中病逝，留畀後人好深嘅反思。'
+          }
         ]
       },
       topic_6: {
-        bookTitle: '📖 AI 歷史繪本：《長城淚影：孟姜女與歷史小法官》（共 8 頁）',
+        bookTitle: '歷史工筆繪本：《長城淚影：孟姜女與歷史小法官》（全七卷）',
         pages: [
-          { title: '第一頁：花燭之夜的幸福', bg: '#5C1B24', icon: '🏮', artDesc: '紅燈高掛・新婚燕爾', text: '古時候，善良美麗的孟姜女與書生范喜良剛剛成親，小家庭溫暖又幸福。他們原以為能一起平平安安過一輩子。', spoken: '古時候，善良美麗嘅孟姜女同范喜良啱啱結婚，原本以為可以平平安安過一世。' },
-          { title: '第二頁：突如其來的官兵', bg: '#3B1814', icon: '🥁', artDesc: '官差拍門・強徵徭役', text: '沒想到成親才沒幾天，門外突然傳來急促的敲門聲！秦朝官兵為了修築萬里長城，到處強抓壯丁去服「徭役」，范喜良就這樣被硬生生抓走了。', spoken: '點知結婚冇幾日，官兵為咗起萬里長城周圍捉民工，范喜良就咁被強行捉走去服徭役，連道別都趕唔切。' },
-          { title: '第三頁：寒冬裡的一針一線', bg: '#1E2D40', icon: '🧵', artDesc: '雪夜縫衣・牽掛丈夫', text: '轉眼冬天到了，北風呼呼地吹。孟姜女想起北方長城一定天寒地凍，便在油燈下一針一線親手縫製厚實的棉衣，決定親自送去給丈夫。', spoken: '轉眼冬天到咗，北風好凍。孟姜女喺油燈下面親手縫咗件厚棉衣，決定千里迢迢親自送去長城畀丈夫。' },
-          { title: '第四頁：翻山越嶺千里尋夫', bg: '#2B3A32', icon: '🥾', artDesc: '風雪漫途・不辭勞苦', text: '孟姜女背著棉衣，走過崎嶇的山路、涉過冰冷的河水，雙腳磨出了水泡也絕不放棄。走了整整幾個月，她終於望見蜿蜒在山嶺上的萬里長城！', spoken: '孟姜女揹住棉衣翻山越嶺，行到腳都起晒水泡都唔放棄，行咗幾個月，終於見到雄偉嘅萬里長城！' },
-          { title: '第五頁：晴天霹靂的噩耗', bg: '#2C1C1C', icon: '💔', artDesc: '長城腳下・噩耗傳來', text: '她焦急地向民工打聽丈夫的下落，卻聽到一個令她心碎的消息：范喜良早已因為過度勞累病死在工地上，屍骨就被埋在冰冷的長城底下！', spoken: '佢心急咁問民工丈夫喺邊，點知收到晴天霹靂嘅消息：范喜良已經因為過度勞累過身，仲被埋喺長城底下！' },
-          { title: '第六頁：哭倒萬里長城', bg: '#381515', icon: '🌩️', artDesc: '天地動容・長城崩塌', text: '孟姜女悲痛欲絕，對著長城放聲痛哭，哭了三天三夜，哭得天昏地暗！突然「轟隆」一聲巨響，她面前那段長城竟然真的應聲倒塌了！', spoken: '孟姜女傷心欲絕，對住長城喊足三日三夜，突然轟隆一聲巨響，佢面前嗰段長城竟然真係被佢喊冧咗！' },
-          { title: '第七頁：傳說背後的歷史真相', bg: '#3D2614', icon: '🧱', artDesc: '血汗築城・百姓控訴', text: '雖然《孟姜女哭倒長城》是民間傳說，並非真實史事，但它卻像一面鏡子，真實映照出秦朝繁重徭役下，無數百姓家破人亡的血淚。', spoken: '雖然《孟姜女哭倒長城》係民間傳說，但佢好似一面鏡，真實反映咗秦朝繁重徭役之下，老百姓嘅痛苦同血淚。' },
-          { title: '第八頁：輪到你做「歷史小法官」！', bg: '#4A1812', icon: '⚖️', artDesc: '硬幣兩面・客觀評史', text: '秦始皇就像一枚硬幣：正面是統一文字、貨幣、度量衡、築長城護國；反面是焚書坑儒、繁重徭役。小法官，你會怎樣評價他？歡迎去 L 階段寫下你的判決！', spoken: '秦始皇就好似硬幣有兩面，有統一國家嘅功績，亦有殘酷徭役嘅過失。歷史小法官，你會點評價佢？快啲去 L 階段寫低你嘅看法啦！' }
+          {
+            vol: '第一卷',
+            title: '桃花院落的新婚幸福',
+            img: 'img/w6_1.jpg',
+            artDesc: '春院紅燈・新婚燕爾',
+            text: '相傳秦朝年間，善良溫婉的孟姜女與年輕書生范喜良結為夫婦。桃花樹下紅燈高掛，兩人原以為能過著平靜安穩的農家生活。',
+            spoken: '相傳喺秦朝年間，善良嘅孟姜女同書生范喜良啱啱結婚，桃花樹下紅燈高掛，原本以為可以過住平靜幸福嘅生活。'
+          },
+          {
+            vol: '第二卷',
+            title: '官差臨門，強徵徭役',
+            img: 'img/w6_2.jpg',
+            artDesc: '甲士押解・生離死別',
+            text: '豈料新婚不久，秦朝官兵突然闖入村莊徵召壯丁北上修築長城。范喜良被強行押走服「徭役」，孟姜女追出門外哭喊道別，卻只能目送丈夫遠去。',
+            spoken: '點知結婚冇幾耐，秦朝官兵突然入村捉壯丁去北方修築長城。范喜良被強行押走服徭役，孟姜女追出門口喊住道別，場面令人心酸。'
+          },
+          {
+            vol: '第三卷',
+            title: '崇山峻嶺的苦役歲月',
+            img: 'img/w6_3.jpg',
+            artDesc: '絕壁拉石・日夜苦勞',
+            text: '北疆山嶺險峻荒涼，數十萬民工在監工督促下，日以繼夜以麻繩、滾木將巨石拉上懸崖。范喜良一去經年音訊全無，孟姜女在家日夜牽掛。',
+            spoken: '北方山嶺又斜又險，幾十萬民工日夜用粗繩同滾木將巨石拉上懸崖。范喜良一去成年都冇消息，令孟姜女日夜掛心。'
+          },
+          {
+            vol: '第四卷',
+            title: '千里送衣，長城噩耗',
+            img: 'img/w6_4.jpg',
+            artDesc: '風雪懷衣・痛聞噩耗',
+            text: '寒冬降臨，孟姜女親手縫好厚實寒衣，獨自頂著風雪跋涉千里來到長城工地。然而老民工卻沉痛告訴她：范喜良早已因積勞成疾過世，遺骸更被埋在長城牆下！',
+            spoken: '冬天到咗，孟姜女親手縫好厚棉衣，頂住風雪行咗千里去到長城，點知老民工沉痛咁話畀佢知：范喜良已經積勞成疾過身，仲埋咗喺長城底下！'
+          },
+          {
+            vol: '第五卷',
+            title: '悲痛欲絕，哭倒長城',
+            img: 'img/w6_5.jpg',
+            artDesc: '風雪慟哭・城牆崩塌',
+            text: '孟姜女心如刀割，跪在風雪交加的長城腳下放聲痛哭，哭得天昏地暗、風雲變色。相傳一聲巨響之下，眼前一段高聳的石砌長城竟應聲崩塌！',
+            spoken: '孟姜女傷心欲絕，跪喺風雪入面對住長城喊足三日三夜。相傳轟隆一聲巨響，面前嗰段石砌長城竟然真係崩塌落嚟！'
+          },
+          {
+            vol: '第六卷',
+            title: '傳說背後的歷史真相',
+            img: 'img/w6_6.jpg',
+            artDesc: '繁重徭役・百姓血汗',
+            text: '歷史學家指出，《孟姜女哭倒長城》雖是民間傳說而非真實史事，但它真實折射出秦代徭役極度繁重、無數百姓為修築國防工程而家破人亡的血淚控訴。',
+            spoken: '歷史學家指出，《孟姜女哭倒長城》雖然係民間傳說，但真實反映咗秦朝徭役極度繁重，無數百姓為咗起長城而家破人亡嘅血淚。'
+          },
+          {
+            vol: '第七卷',
+            title: '硬幣兩面：輪到你做歷史小法官',
+            img: 'img/w6_7.jpg',
+            artDesc: '半兩銅錢與青銅天秤',
+            text: '秦始皇就像桌上這枚半兩錢，一面沐浴陽光（統一文字、貨幣、度量衡、築長城護國），一面隱入暗影（焚書坑儒、嚴刑峻法與繁重徭役）。現在請到 L 階段寫下你的客觀評價！',
+            spoken: '秦始皇就好似呢枚半兩錢有正反兩面，一面係統一國家標準嘅功績，另一面係焚書坑儒同繁重徭役嘅過失。歷史小法官，快啲去 L 階段寫低你嘅評價啦！'
+          }
         ]
       }
     };
@@ -2977,44 +3822,36 @@
       const book = STORYBOOKS[topicId];
       let pageIdx = 0;
 
+      // Preload all 7 gongbi illustrations for instant page turns
+      book.pages.forEach(pg => {
+        const pre = new Image();
+        pre.src = pg.img;
+      });
+
       function renderPage() {
         const p = book.pages[pageIdx];
         const total = book.pages.length;
         container.innerHTML = `
           <div class="w-interactive">
-            <div style="font-size:13px;font-weight:900;color:#6E1010;margin-bottom:8px;">${book.bookTitle}</div>
+            <div style="font-size:13.5px;font-weight:900;color:#6E1010;margin-bottom:8px;font-family:var(--serif);">${book.bookTitle}</div>
             <div class="storybook-frame">
-              <svg class="story-art" viewBox="0 0 520 175" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <linearGradient id="stBg" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="${p.bg}" />
-                    <stop offset="100%" stop-color="#1A0C09" />
-                  </linearGradient>
-                </defs>
-                <rect width="520" height="175" fill="url(#stBg)" />
-                <!-- Atmospheric moon & traditional ink mountains -->
-                <circle cx="430" cy="44" r="24" fill="#F0C964" fill-opacity="0.22" />
-                <circle cx="430" cy="44" r="16" fill="#FCE8A6" fill-opacity="0.45" />
-                <path d="M0,175 Q90,95 190,145 T380,115 T520,150 L520,175 Z" fill="#000" fill-opacity="0.32" />
-                <path d="M0,175 Q140,125 270,155 T520,130 L520,175 Z" fill="#000" fill-opacity="0.45" />
-                <!-- Decorative gold frame -->
-                <rect x="10" y="10" width="500" height="155" rx="8" fill="none" stroke="#D4A43A" stroke-opacity="0.55" stroke-width="1.5" />
-                <text x="260" y="92" font-size="54" text-anchor="middle">${p.icon}</text>
-                <text x="260" y="136" font-size="14" fill="#FCE8A6" font-family="Noto Serif TC, serif" font-weight="700" text-anchor="middle" letter-spacing="2">${p.artDesc}</text>
-              </svg>
+              <div class="story-art-wrap">
+                <img class="story-art-img" src="${p.img}" alt="${escapeAttr(p.title)}" />
+                <span class="story-art-caption">${p.artDesc}</span>
+              </div>
               <div class="story-body">
                 <div class="story-head">
-                  <span class="story-page-badge">第 ${pageIdx + 1} / ${total} 頁</span>
-                  <button id="btnReadStoryPage" class="btn btn-gold btn-sm" type="button">🔊 聽秦始皇講呢一頁</button>
+                  <span class="story-page-badge">${p.vol}（${pageIdx + 1} / ${total}）</span>
+                  <button id="btnReadStoryPage" class="btn btn-gold btn-sm" type="button">聽秦始皇朗讀本頁</button>
                 </div>
                 <h4 class="story-title">${p.title}</h4>
                 <p class="story-text">${p.text}</p>
                 <div class="story-nav">
-                  <button id="btnPrevPage" class="btn btn-outline btn-sm" type="button" ${pageIdx === 0 ? 'disabled' : ''}>◀ 上一頁</button>
+                  <button id="btnPrevPage" class="btn btn-outline btn-sm" type="button" ${pageIdx === 0 ? 'disabled' : ''}>上一卷</button>
                   <div class="story-dots">
-                    ${book.pages.map((_, i) => `<button class="story-dot ${i === pageIdx ? 'active' : ''}" data-p="${i}" type="button" aria-label="第 ${i + 1} 頁"></button>`).join('')}
+                    ${book.pages.map((_, i) => `<button class="story-dot ${i === pageIdx ? 'active' : ''}" data-p="${i}" type="button" aria-label="第 ${i + 1} 卷"></button>`).join('')}
                   </div>
-                  <button id="btnNextPage" class="btn btn-primary btn-sm" type="button" ${pageIdx === total - 1 ? 'disabled' : ''}>下一頁 ▶</button>
+                  <button id="btnNextPage" class="btn btn-primary btn-sm" type="button" ${pageIdx === total - 1 ? 'disabled' : ''}>下一卷</button>
                 </div>
               </div>
             </div>
@@ -3047,8 +3884,8 @@
         </div>
         <div id="wInteractiveHost"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:13px;color:var(--muted);">🔊 點擊按鈕聽秦始皇親口講解此主題</span>
-          <button id="btnPlaySceneAudio" class="btn btn-gold btn-sm" type="button">▶ 聽秦始皇講解</button>
+          <span style="font-size:13px;color:var(--muted);">點擊右方按鈕，聆聽秦始皇粵語親口講解本主題</span>
+          <button id="btnPlaySceneAudio" class="btn btn-gold btn-sm" type="button">聽秦始皇講解</button>
         </div>
       `;
 
@@ -3069,7 +3906,7 @@
       const box = document.getElementById('wChatBox');
       const div = document.createElement('div');
       div.className = 'msg ' + role;
-      const who = role === 'user' ? `🧑‍🎓 ${state.studentId || '我'}` : '👑 秦始皇';
+      const who = role === 'user' ? `學子（${state.studentId || '我'}）` : '秦始皇';
       div.innerHTML = `<div class="msg-meta">${escapeHtml(who)}</div>${escapeHtml(text)}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -3083,8 +3920,8 @@
       }
       el.innerHTML = items.map(it => `
         <div class="history-item">
-          <div class="h-q">🧑‍🎓 ${escapeHtml(it.q)}</div>
-          <div class="h-a">👑 ${escapeHtml(it.a)}</div>
+          <div class="h-q">【學子】${escapeHtml(it.q)}</div>
+          <div class="h-a">【秦始皇】${escapeHtml(it.a)}</div>
         </div>
       `).join('');
     }
@@ -3101,11 +3938,10 @@
         panel.classList.toggle('active', panel.dataset.stage === stage);
       });
 
-      // Update role label per stage
       const roleLabel = document.getElementById('avatarRoleLabel');
-      if (stage === 'L') roleLabel.textContent = '⚖️ AI 歷史小評審（秦始皇）';
-      else if (stage === 'D') roleLabel.textContent = '🔍 生活歷史導師（秦始皇）';
-      else roleLabel.textContent = '👑 秦始皇（嬴政）';
+      if (stage === 'L') roleLabel.textContent = 'AI 歷史小評審（秦始皇）';
+      else if (stage === 'D') roleLabel.textContent = '生活歷史導師（秦始皇）';
+      else roleLabel.textContent = '秦始皇（嬴政）';
     }
 
     function markStageCompleted(stage) {
@@ -3128,7 +3964,7 @@
       localStorage.setItem('qsh_seat', state.selectedSeat);
       localStorage.setItem('qsh_student_id', fullId);
       document.getElementById('studentName').value = fullId;
-      document.getElementById('btnIdentitySwitcher').textContent = `👤 ${fullId} ▾`;
+      document.getElementById('btnIdentitySwitcher').textContent = `學號：${fullId} ▾`;
       document.getElementById('introOverlay').classList.add('hidden');
       document.getElementById('btnCloseIntroOnly').style.display = 'inline-flex';
       if (playWelcome) {
@@ -3181,14 +4017,12 @@
       });
       updateLockedPreview();
 
-      // If already logged in previously, update header but still let user see intro or enter directly
       if (state.studentId) {
         document.getElementById('studentName').value = state.studentId;
-        document.getElementById('btnIdentitySwitcher').textContent = `👤 ${state.studentId} ▾`;
+        document.getElementById('btnIdentitySwitcher').textContent = `學號：${state.studentId} ▾`;
         document.getElementById('btnCloseIntroOnly').style.display = 'inline-flex';
       }
 
-      // Restore stage completion ticks
       document.querySelectorAll('.stage-pill').forEach(p => {
         p.classList.toggle('completed', !!state.completedStages[p.dataset.stage]);
         p.addEventListener('click', () => {
@@ -3197,7 +4031,6 @@
         });
       });
 
-      // Intro overlay buttons
       document.getElementById('btnConfirmLogin').addEventListener('click', () => {
         unlockAudio();
         confirmLockedIdentity(true);
@@ -3215,7 +4048,6 @@
         document.getElementById('introOverlay').classList.remove('hidden');
       });
 
-      // Directory category tabs
       document.querySelectorAll('.dir-tab').forEach(tab => {
         tab.addEventListener('click', () => {
           state.activeDirCat = tab.dataset.cat;
@@ -3224,11 +4056,10 @@
         });
       });
 
-      // Discover ticker controls
       document.getElementById('btnTickerPause').addEventListener('click', () => {
         state.tickerPaused = !state.tickerPaused;
         document.getElementById('tickerTrack').classList.toggle('paused', state.tickerPaused);
-        document.getElementById('btnTickerPause').textContent = state.tickerPaused ? '▶ 繼續' : '⏸ 暫停';
+        document.getElementById('btnTickerPause').textContent = state.tickerPaused ? '繼續' : '暫停';
       });
       document.getElementById('btnTickerDetail').addEventListener('click', openDiscoverModal);
       document.getElementById('btnCloseDiscoverModal').addEventListener('click', () => {
@@ -3243,7 +4074,6 @@
         document.getElementById('btnTickerRestore').classList.remove('show');
       });
 
-      // Audio & Palace BGM controls
       document.getElementById('btnToggleBgm').addEventListener('click', () => {
         unlockAudio();
         palaceBgm.toggle();
@@ -3254,7 +4084,6 @@
       });
       document.getElementById('btnStopAudio').addEventListener('click', stopAllAudio);
 
-      // K Warmup mini-questions
       document.querySelectorAll('.quiz-options').forEach(group => {
         const qNum = group.dataset.q;
         const fbEl = document.getElementById('quizFb' + qNum);
@@ -3265,17 +4094,16 @@
             if (opt.dataset.correct === 'true') {
               opt.classList.add('correct');
               fbEl.textContent = qNum === '1'
-                ? '✅ 答對了！朝代是強大家族統治國家的時期，像漢朝、唐朝、宋朝等。'
-                : '✅ 答對了！玄奘是唐朝高僧，鄭和是明朝大航海家！';
+                ? '答對了！朝代是強大家族統治國家的時期，像漢朝、唐朝、宋朝等。'
+                : '答對了！玄奘是唐朝高僧，鄭和是明朝大航海家！';
             } else {
               opt.classList.add('wrong');
-              fbEl.textContent = '💡 再試試看，想一想《朝代歌》和我們認識的古代名人！';
+              fbEl.textContent = '再試試看，想一想《朝代歌》和我們認識的古代名人！';
             }
           });
         });
       });
 
-      // K Check-in Submit
       document.getElementById('btnSendK').addEventListener('click', async () => {
         unlockAudio();
         const inp = document.getElementById('inputK');
@@ -3293,7 +4121,6 @@
         speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
       });
 
-      // W Six-W chips & Q&A
       document.querySelectorAll('#sixWChips .helper-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           const inp = document.getElementById('inputW');
@@ -3319,7 +4146,6 @@
       document.getElementById('btnSendW').addEventListener('click', submitW);
       document.getElementById('inputW').addEventListener('keydown', e => { if (e.key === 'Enter') submitW(); });
 
-      // L Role chips & Reflection Submit
       document.querySelectorAll('#lRoleChips .helper-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           const inp = document.getElementById('inputL');
@@ -3344,7 +4170,6 @@
         speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
       });
 
-      // D Idea chips & Live Marquee Submission
       document.querySelectorAll('#dIdeaChips .helper-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           const inp = document.getElementById('inputD');
@@ -3361,9 +4186,8 @@
         const btn = document.getElementById('btnSendD');
         btn.disabled = true;
 
-        // Immediately add student D submission to top Discover marquee
         state.discoveries.unshift({
-          title: '🌟 即時生活大發現',
+          title: '【即時生活發現】',
           student: state.studentId || '歷史小偵探',
           body: txt
         });
@@ -3378,13 +4202,11 @@
         speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
       });
 
-      // Voice input bindings
       bindVoiceInput('btnVoiceK', 'inputK');
       bindVoiceInput('btnVoiceW', 'inputW');
       bindVoiceInput('btnVoiceL', 'inputL');
       bindVoiceInput('btnVoiceD', 'inputD');
 
-      // Initial renders
       renderDiscoverTicker();
       renderPraiseBar();
       renderDirectoryList();
