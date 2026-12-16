@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>秦始皇 AI × KWLD 教學數字人｜歷史小法官</title>
+  <meta name="description" content="與中國第一位皇帝秦始皇（嬴政）跨時空對話！透過 K / W / L / D 四階段互動探究，化身歷史小法官，客觀認識秦朝的功與過。" />
+  <meta property="og:title" content="秦始皇 AI × KWLD 教學數字人｜歷史小法官" />
+  <meta property="og:description" content="與秦始皇嬴政粵語互動對話！涵蓋統一六國、文字貨幣、度量衡車同軌、萬里長城、焚書坑儒與孟姜女傳說，一起做歷史小法官。" />
+  <meta property="og:image" content="/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #FAF5EB;
+      --card: #FFFFFF;
+      --ink: #1F1A17;
+      --muted: #6B5E54;
+      --imperial: #8C1D18;
+      --imperial-dark: #5E110E;
+      --gold: #C8962E;
+      --gold-soft: #FEF3C7;
+      --gold-border: #F59E0B;
+      --obsidian: #1E1B18;
+      --border: #E7DCCB;
+      --purple: #6D28D9;
+      --purple-bg: #F5F3FF;
+      --purple-border: #C4B5FD;
+      --k-color: #0F766E;
+      --w-color: #B45309;
+      --l-color: #1D4ED8;
+      --d-color: #7C3AED;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(31, 26, 23, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== Top Discover Ticker ===== */
+    .discover-bar {
+      background: linear-gradient(90deg, #241914, #3E1F18, #241914);
+      color: #FEF3C7;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .discover-bar.hidden { display: none; }
+    .discover-badge {
+      background: var(--gold);
+      color: #1F1A17;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-track {
+      display: inline-flex;
+      gap: 32px;
+      white-space: nowrap;
+      will-change: transform;
+      animation: ticker-scroll 48s linear infinite;
+    }
+    .ticker-track.paused { animation-play-state: paused; }
+    .ticker-item {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FEF3C7;
+      transition: color 0.15s;
+    }
+    .ticker-item:hover { color: #FDE68A; text-decoration: underline; }
+    .ticker-item .student-tag {
+      background: rgba(254, 243, 199, 0.2);
+      border: 1px solid rgba(254, 243, 199, 0.45);
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ticker-btn {
+      background: rgba(255,255,255,0.12);
+      color: #FEF3C7;
+      border: 1px solid rgba(254,243,199,0.28);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ticker-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .discover-restore-btn {
+      position: fixed;
+      top: 8px;
+      right: 12px;
+      z-index: 65;
+      background: #241914;
+      color: #FEF3C7;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .discover-restore-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* ===== Header ===== */
+    .app-header {
+      background: linear-gradient(135deg, #2B1810 0%, #5E110E 65%, #3B1811 100%);
+      color: #FFFBEB;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-seal {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #E5B94C, #B45309);
+      color: #2B1810;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FEF3C7;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #FDE68A;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-pill {
+      background: rgba(255,255,255,0.14);
+      color: #FFFBEB;
+      border: 1px solid rgba(254,243,199,0.4);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .header-pill:hover { background: rgba(255,255,255,0.24); }
+    .header-pill.gold {
+      background: linear-gradient(135deg, #EAB308, #CA8A04);
+      color: #1F1A17;
+      border-color: #FEF08A;
+    }
+
+    /* ===== Master KWLD Stage Switcher ===== */
+    .stage-bar {
+      background: #FFFDF8;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 38px;
+      z-index: 40;
+    }
+    .stage-pill {
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .stage-pill:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .stage-pill.active[data-stage="K"] { background: var(--k-color); color: #fff; border-color: var(--k-color); }
+    .stage-pill.active[data-stage="W"] { background: var(--w-color); color: #fff; border-color: var(--w-color); }
+    .stage-pill.active[data-stage="L"] { background: var(--l-color); color: #fff; border-color: var(--l-color); }
+    .stage-pill.active[data-stage="D"] { background: var(--d-color); color: #fff; border-color: var(--d-color); }
+    .stage-tick {
+      display: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #16A34A;
+      color: #fff;
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+    .stage-pill.completed .stage-tick { display: inline-flex; }
+    .stage-pill.active .stage-tick { background: #fff; color: #15803D; }
+
+    /* ===== Main Workspace Layout ===== */
+    .main-shell {
+      max-width: 1200px;
+      margin: 16px auto 40px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-shell { grid-template-columns: 1fr; }
+      .stage-bar { top: 0; position: static; }
+    }
+
+    /* ===== Avatar Card ===== */
+    .avatar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 102px;
+    }
+    @media (max-width: 900px) {
+      .avatar-card { position: static; }
+    }
+    .avatar-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #241914;
+      border: 3px solid var(--gold);
+    }
+    #avatarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .avatar-status-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(31, 26, 23, 0.82);
+      color: #FEF3C7;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+    .status-dot.speaking {
+      background: #F59E0B;
+      animation: pulse-dot 0.6s infinite alternate;
+    }
+    @keyframes pulse-dot {
+      from { transform: scale(0.8); opacity: 0.6; }
+      to { transform: scale(1.3); opacity: 1; }
+    }
+    .speech-bubble {
+      margin-top: 12px;
+      background: #FFFBF0;
+      border: 1.5px solid #EBD5A7;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      min-height: 76px;
+      color: var(--ink);
+    }
+    .speech-bubble .role-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--imperial);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .audio-toolbar {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--imperial); color: #fff; }
+    .btn-primary:hover { background: var(--imperial-dark); }
+    .btn-gold { background: linear-gradient(135deg, #EAB308, #D97706); color: #1F1A17; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--gold); background: #FFFDF8; }
+    .btn-voice { background: #FEF2F2; color: #B91C1C; border: 1.5px solid #FCA5A5; }
+    .btn-voice.recording { background: #DC2626; color: #fff; animation: pulse-dot 0.7s infinite alternate; }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    .flex-1 { flex: 1; }
+
+    /* ===== Stage Panels (STRICT ISOLATION) ===== */
+    .stage-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stage-panel.active { display: block; }
+    .stage-header {
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .stage-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .stage-header h2 { margin: 0 0 4px; font-size: 20px; }
+    .stage-header p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* ===== K Stage ===== */
+    .warmup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) { .warmup-grid { grid-template-columns: 1fr; } }
+    .warmup-card {
+      background: #F0FDFA;
+      border: 1.5px solid #99F6E4;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .warmup-card h3 { margin: 0 0 8px; font-size: 15px; color: #115E59; }
+    .quiz-options { display: flex; flex-direction: column; gap: 6px; }
+    .quiz-opt {
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid #CCFBF1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .quiz-opt:hover { border-color: #0F766E; }
+    .quiz-opt.correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; font-weight: 700; }
+    .quiz-opt.wrong { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+    .quiz-fb { margin-top: 8px; font-size: 13px; color: #115E59; font-weight: 600; min-height: 20px; }
+
+    /* ===== W Stage ===== */
+    .w-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) { .w-layout { grid-template-columns: 1fr; } }
+    .w-topic-list { display: flex; flex-direction: column; gap: 8px; }
+    .w-topic-btn {
+      text-align: left;
+      background: #FFFBF0;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .w-topic-btn:hover { border-color: var(--gold); background: #FEF3C7; }
+    .w-topic-btn.active {
+      background: linear-gradient(135deg, #8C1D18, #B45309);
+      color: #fff;
+      border-color: #8C1D18;
+      box-shadow: 0 4px 12px rgba(140, 29, 24, 0.22);
+    }
+    .w-topic-btn .t-num { font-size: 11px; font-weight: 800; opacity: 0.8; display: block; }
+    .w-topic-btn .t-title { font-size: 14px; font-weight: 800; }
+
+    .w-scene-box {
+      background: #FFFDF8;
+      border: 1.5px solid #EBD5A7;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .scene-visual {
+      background: linear-gradient(135deg, #FEF9EC, #FDECC8);
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .scene-visual h3 { margin: 0 0 6px; font-size: 17px; color: var(--imperial); }
+    .scene-visual p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+    .scene-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scene-chip {
+      background: #fff;
+      border: 1px solid #E5C785;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #5E110E;
+    }
+
+    .sixw-chips, .idea-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .helper-chip {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .helper-chip:hover { background: #FDE68A; }
+
+    .chat-box {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #FAF8F5;
+      padding: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #451A03;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .msg .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+
+    /* ===== Inputs & History ===== */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .text-input, .textarea-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    .text-input:focus, .textarea-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200, 150, 46, 0.18);
+    }
+    .textarea-input { min-height: 110px; resize: vertical; line-height: 1.6; }
+
+    .history-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      background: #FAF8F5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .history-item .h-q { font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .history-item .h-a { color: #7C2D12; background: #FFFBEB; padding: 6px 8px; border-radius: 8px; margin-top: 4px; }
+
+    /* ===== Intro & Directory Overlay ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 16, 12, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+    .intro-modal {
+      background: #FFFDF8;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    @media (max-width: 860px) { .intro-modal { grid-template-columns: 1fr; } }
+
+    .intro-left {
+      background: linear-gradient(165deg, #2B1810, #5E110E);
+      color: #FFFBEB;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .intro-avatar-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .intro-avatar-mini img {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      object-fit: cover;
+    }
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .class-btn {
+      background: rgba(255,255,255,0.12);
+      color: #FFFBEB;
+      border: 1.5px solid rgba(254,243,199,0.35);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .class-btn.selected {
+      background: #F59E0B;
+      color: #1F1A17;
+      border-color: #FEF08A;
+    }
+    .seat-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+      background: #FFFDF8;
+      color: var(--ink);
+    }
+    .id-preview {
+      background: rgba(0,0,0,0.28);
+      border: 1px dashed #FDE68A;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .id-preview strong { font-size: 20px; color: #FDE68A; letter-spacing: 1px; }
+
+    .intro-right {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* Praise Bar */
+    .praise-bar {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #451A03;
+    }
+    .praise-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .praise-title { font-weight: 900; font-size: 15px; }
+    .praise-total {
+      background: #92400E;
+      color: #FFFBEB;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .praise-counts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .praise-cell {
+      background: rgba(255,255,255,0.75);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .praise-cell span { display: block; font-size: 17px; font-weight: 900; color: #92400E; }
+
+    /* Directory Tabs & Cards */
+    .dir-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 520px) { .dir-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .dir-tab {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dir-tab.active {
+      background: var(--imperial);
+      color: #fff;
+      border-color: var(--imperial);
+    }
+    .dir-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .dir-card {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .dir-card:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .dir-card.is-sample {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+    }
+    .dir-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .pill-sample {
+      background: var(--purple);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .pill-student {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #F59E0B;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .dir-card-text { font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+
+    /* Discover Detail Modal */
+    .detail-modal {
+      background: #FFFDF8;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .detail-modal h3 { margin: 0 0 12px; color: var(--imperial); font-size: 18px; }
+    .detail-list {
+      max-height: 60vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-item {
+      background: #FFFBF0;
+      border: 1px solid #EBD5A7;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .detail-item strong { display: block; margin-bottom: 4px; color: #7C2D12; }
+    .detail-item p { margin: 0; font-size: 14px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 1. Top Discover Ticker ===== -->
+  <div id="discoverBar" class="discover-bar">
+    <span class="discover-badge">🔍 Discover 歷史與生活</span>
+    <div class="ticker-viewport">
+      <div id="tickerTrack" class="ticker-track"></div>
+    </div>
+    <div class="ticker-controls">
+      <button id="btnTickerPause" class="ticker-btn" type="button">⏸ 暫停</button>
+      <button id="btnTickerDetail" class="ticker-btn" type="button">📖 詳情</button>
+      <button id="btnTickerHide" class="ticker-btn" type="button">✕ 隱藏</button>
+    </div>
+  </div>
+  <button id="btnTickerRestore" class="discover-restore-btn" type="button">🔍 顯示 Discover</button>
+
+  <!-- ===== 2. Header ===== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-seal">秦</div>
+      <div>
+        <h1>秦始皇 AI × KWLD 教學數字人</h1>
+        <p>歷史小法官・跨時空粵語互動課堂</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnOpenDirectory" class="header-pill gold" type="button">📋 KWLD 精選目錄</button>
+      <button id="btnIdentitySwitcher" class="header-pill" type="button">👤 請選擇班別學號 ▾</button>
+      <input type="hidden" id="studentName" value="" />
+    </div>
+  </header>
+
+  <!-- ===== 3. Top Master KWLD Stage Switcher ===== -->
+  <nav class="stage-bar" aria-label="KWLD 四階段切換">
+    <button class="stage-pill active" data-stage="K" type="button">💡 K 我已知 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="W" type="button">❓ W 我想知 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="L" type="button">🎓 L 我學會 <span class="stage-tick">✓</span></button>
+    <button class="stage-pill" data-stage="D" type="button">🔍 D 我發現 <span class="stage-tick">✓</span></button>
+  </nav>
+
+  <!-- ===== 4. Main Shell (Avatar + Strictly Isolated KWLD Stage Workspace) ===== -->
+  <main class="main-shell">
+    <!-- Persistent Avatar Card -->
+    <aside class="avatar-card">
+      <div class="avatar-frame">
+        <canvas id="avatarCanvas" width="512" height="512"></canvas>
+        <div class="avatar-status-badge">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">秦始皇待機中</span>
+        </div>
+      </div>
+      <div class="speech-bubble">
+        <div class="role-label">
+          <span id="avatarRoleLabel">👑 秦始皇（嬴政）</span>
+          <span id="audioSourceTag" style="font-weight:600;color:#92400E;">Cantonese.ai</span>
+        </div>
+        <div id="avatarWrittenText">各位同學好！朕就是中國第一位皇帝——秦始皇嬴政。請先登入班別學號，一起展開歷史探究之旅！</div>
+      </div>
+      <div class="audio-toolbar">
+        <button id="btnReplayAudio" class="btn btn-gold flex-1" type="button">🔊 重聽語音</button>
+        <button id="btnStopAudio" class="btn btn-outline" type="button">⏹ 停聲</button>
+      </div>
+    </aside>
+
+    <!-- Stage Workspaces (STRICT ISOLATION: only one .stage-panel.active at any time) -->
+    <section>
+      <!-- === K STAGE ONLY === -->
+      <div id="panel-K" class="stage-panel active" data-stage="K">
+        <div class="stage-header">
+          <span class="stage-tag" style="background:var(--k-color);">K 階段・課前喚醒舊知</span>
+          <h2>💡 我已知：認識中國五千年歷史長河</h2>
+          <p>在認識新朝代之前，先熱身回顧「傳說時代」、「朝代」、《朝代歌》與其他朝代的歷史名人！</p>
+        </div>
+
+        <div class="warmup-grid">
+          <div class="warmup-card">
+            <h3>熱身題 1：什麼是「朝代」？為什麼會有不同名稱？</h3>
+            <div class="quiz-options" data-q="1">
+              <button class="quiz-opt" data-correct="true" type="button">A. 一個強大家族統治國家，以家族或封號命名（如漢朝、唐朝）</button>
+              <button class="quiz-opt" data-correct="false" type="button">B. 古代每十年自動改一次名字的曆法</button>
+              <button class="quiz-opt" data-correct="false" type="button">C. 古代用來量度時間的鐘錶名稱</button>
+            </div>
+            <div id="quizFb1" class="quiz-fb"></div>
+          </div>
+
+          <div class="warmup-card">
+            <h3>熱身題 2：以下哪一位歷史人物與朝代配對正確？</h3>
+            <div class="quiz-options" data-q="2">
+              <button class="quiz-opt" data-correct="true" type="button">A. 唐朝玄奘（《西遊記》唐三藏原型）與明朝鄭和（七下西洋）</button>
+              <button class="quiz-opt" data-correct="false" type="button">B. 宋朝張騫開通絲綢之路</button>
+              <button class="quiz-opt" data-correct="false" type="button">C. 清朝岳飛抵抗外敵</button>
+            </div>
+            <div id="quizFb2" class="quiz-fb"></div>
+          </div>
+        </div>
+
+        <div style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:12px;padding:14px;">
+          <label for="inputK" style="display:block;font-weight:800;margin-bottom:8px;color:#115E59;">
+            ✍️ K 打卡：分享你已經知道的中國歷史、朝代歌或古代名人（支援廣東話語音）
+          </label>
+          <div class="input-row">
+            <input id="inputK" class="text-input" type="text" placeholder="例如：我知道中國歷史有五千年，仲聽過《朝代歌》或者鄭和下西洋……" />
+            <button id="btnVoiceK" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
+            <button id="btnSendK" class="btn btn-primary" style="background:var(--k-color);" type="button">提交 K 打卡</button>
+          </div>
+        </div>
+
+        <div id="historyK" class="history-list"></div>
+      </div>
+
+      <!-- === W STAGE ONLY === -->
+      <div id="panel-W" class="stage-panel" data-stage="W">
+        <div class="stage-header">
+          <span class="stage-tag" style="background:var(--w-color);">W 階段・探索提問與六大互動活動</span>
+          <h2>❓ 我想知：穿越秦朝六大探究場景</h2>
+          <p>點選左側六大主題了解史實，再運用「六何法」向秦始皇發問！</p>
+        </div>
+
+        <div class="w-layout">
+          <div id="wTopicList" class="w-topic-list"></div>
+          <div id="wSceneBox" class="w-scene-box"></div>
+        </div>
+
+        <div style="margin-bottom:6px;font-size:13px;font-weight:800;color:#92400E;">💡 六何法提問快捷鍵：</div>
+        <div class="sixw-chips" id="sixWChips">
+          <button class="helper-chip" data-prefix="點解秦始皇要" type="button">點解…</button>
+          <button class="helper-chip" data-prefix="點樣可以" type="button">點樣…</button>
+          <button class="helper-chip" data-prefix="如果當時冇" type="button">如果…</button>
+          <button class="helper-chip" data-prefix="邊啲書喺焚書坑儒入面" type="button">邊啲…</button>
+          <button class="helper-chip" data-prefix="咩係" type="button">咩係…</button>
+          <button class="helper-chip" data-prefix="你覺得自己係好皇帝定壞皇帝？" type="button">⚖️ 好定壞皇帝？</button>
+        </div>
+
+        <div id="wChatBox" class="chat-box">
+          <div class="msg ai">
+            <div class="msg-meta">👑 秦始皇</div>
+            點選左邊六大主題，或者直接打字／講廣東話問朕啦！
+          </div>
+        </div>
+
+        <div class="input-row">
+          <input id="inputW" class="text-input" type="text" placeholder="向秦始皇發問（例如：點解馬車車輪闊度要一樣？）" />
+          <button id="btnVoiceW" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
+          <button id="btnSendW" class="btn btn-primary" type="button">發問</button>
+        </div>
+      </div>
+
+      <!-- === L STAGE ONLY === -->
+      <div id="panel-L" class="stage-panel" data-stage="L">
+        <div class="stage-header">
+          <span class="stage-tag" style="background:var(--l-color);">L 階段・課後自由總結／歷史小法官</span>
+          <h2>🎓 我學會：多角度評價秦始皇的功與過</h2>
+          <p>秦始皇就像一枚硬幣有正反兩面。請寫下或說出你的總結，AI 歷史小評審會即時給予鼓勵與點評！</p>
+        </div>
+
+        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#1E40AF;">🎭 選擇一個思考角度（可點擊帶入開頭）：</div>
+        <div class="idea-chips" id="lRoleChips">
+          <button class="helper-chip" data-text="我學會了秦始皇像硬幣有兩面，正面功績是……但反面過失是……" type="button">⚖️ 歷史小法官</button>
+          <button class="helper-chip" data-text="如果我是當時的商人，我覺得秦始皇統一貨幣、文字和道路後……" type="button">💰 秦朝商人</button>
+          <button class="helper-chip" data-text="如果我是當時的讀書人，面對焚書坑儒，我會覺得……" type="button">📜 當時讀書人</button>
+          <button class="helper-chip" data-text="如果我是被徵召去修築萬里長城的民工，我的感受是……" type="button">🧱 長城民工</button>
+        </div>
+
+        <textarea id="inputL" class="textarea-input" placeholder="自由總結你今日學到的歷史知識，或者從「國家長遠發展」與「當時人民生活」兩個角度評價秦始皇……"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btnVoiceL" class="btn btn-voice" type="button">🎤 粵語口述總結</button>
+          <button id="btnSendL" class="btn btn-primary flex-1" style="background:var(--l-color);" type="button">📤 提交給 AI 歷史小評審</button>
+        </div>
+
+        <div style="margin-top:16px;font-weight:800;font-size:14px;color:#1E40AF;">📒 我的 L 總結紀錄</div>
+        <div id="historyL" class="history-list"></div>
+      </div>
+
+      <!-- === D STAGE ONLY === -->
+      <div id="panel-D" class="stage-panel" data-stage="D">
+        <div class="stage-header">
+          <span class="stage-tag" style="background:var(--d-color);">D 階段・課後生活歷史小偵探</span>
+          <h2>🔍 我發現：藏在現代生活裡的秦朝智慧</h2>
+          <p>原來秦朝的標準化一直影響我們今天的生活！分享你的生活發現，提交後會即時登上頂部「Discover 跑馬燈」！</p>
+        </div>
+
+        <div style="margin-bottom:8px;font-size:13px;font-weight:800;color:#5B21B6;">✨ 快速靈感提示：</div>
+        <div class="idea-chips" id="dIdeaChips">
+          <button class="helper-chip" data-text="我發現現代的錢幣和購物付款方式跟秦朝統一貨幣一樣，原來" type="button">🪙 錢幣與購物</button>
+          <button class="helper-chip" data-text="我發現去街市買菜或看尺子和秤時，統一度量衡令我們" type="button">📏 生活中的尺與秤</button>
+          <button class="helper-chip" data-text="我發現今天的漢字書法或招牌文字，原來跟秦朝統一文字有關：" type="button">✍️ 文字與書法</button>
+        </div>
+
+        <div class="input-row">
+          <input id="inputD" class="text-input" type="text" placeholder="寫下你在生活中發現的秦朝痕跡（例如古錢、量度工具、文字、公路……）" />
+          <button id="btnVoiceD" class="btn btn-voice" type="button" title="廣東話語音輸入">🎤</button>
+          <button id="btnSendD" class="btn btn-primary" style="background:var(--d-color);" type="button">🚀 發表並登上跑馬燈</button>
+        </div>
+
+        <div id="historyD" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 5. Intro Welcome + Locked Login + 4-Category KWLD Directory Overlay ===== -->
+  <div id="introOverlay" class="overlay">
+    <div class="intro-modal">
+      <!-- Left: Locked Class + Seat Login -->
+      <div class="intro-left">
+        <div class="intro-avatar-mini">
+          <img src="avatar_close.jpg" alt="秦始皇頭像" />
+          <div>
+            <div style="font-size:12px;color:#FDE68A;font-weight:700;">AI × KWLD 教學數字人</div>
+            <div style="font-size:20px;font-weight:900;">秦始皇（嬴政）</div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13.5px;line-height:1.55;color:#FEF3C7;">
+          歡迎來到大秦咸陽宮！請先選擇你的<strong>班別</strong>及<strong>學號</strong>（鎖定身份登入，毋須輸入暱稱），即可化身「歷史小法官」！
+        </p>
+
+        <div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:#FDE68A;">1. 選擇班別</div>
+          <div id="classGrid" class="class-grid"></div>
+        </div>
+
+        <div>
+          <label for="seatSelect" style="display:block;font-size:13px;font-weight:800;margin-bottom:6px;color:#FDE68A;">2. 選擇學號（1–30）</label>
+          <select id="seatSelect" class="seat-select"></select>
+        </div>
+
+        <div class="id-preview">
+          你的鎖定登入身份：<br />
+          <strong id="lockedIdPreview">4K01</strong>
+        </div>
+
+        <button id="btnConfirmLogin" class="btn btn-gold" style="padding:12px;font-size:16px;" type="button">
+          👑 確認身份，進入秦朝課堂
+        </button>
+        <button id="btnCloseIntroOnly" class="btn btn-outline" style="background:rgba(255,255,255,0.1);color:#FEF3C7;border-color:rgba(254,243,199,0.35);display:none;" type="button">
+          返回課堂
+        </button>
+      </div>
+
+      <!-- Right: Praise Stats Bar + 4-Category KWLD Directory -->
+      <div class="intro-right">
+        <div class="praise-bar">
+          <div class="praise-top">
+            <span class="praise-title">🏆 全班認真參與表揚榜</span>
+            <span id="praiseTotalBadge" class="praise-total">全班累計 0 則提問／分享</span>
+          </div>
+          <div class="praise-counts">
+            <div class="praise-cell">💡 K 我已知<span id="statK">0</span></div>
+            <div class="praise-cell">❓ W 我想知<span id="statW">0</span></div>
+            <div class="praise-cell">🎓 L 我學會<span id="statL">0</span></div>
+            <div class="praise-cell">🔍 D 我發現<span id="statD">0</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:15px;font-weight:900;margin-bottom:8px;color:var(--imperial);">📋 四分類 KWLD 精選目錄（點擊卡片直接跳轉該階段）</div>
+          <div class="dir-tabs" id="dirTabs">
+            <button class="dir-tab active" data-cat="K" type="button">💡 K 我已知</button>
+            <button class="dir-tab" data-cat="W" type="button">❓ W 我想知</button>
+            <button class="dir-tab" data-cat="L" type="button">🎓 L 我學會</button>
+            <button class="dir-tab" data-cat="D" type="button">🔍 D 我發現</button>
+          </div>
+        </div>
+
+        <div id="dirList" class="dir-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 6. Discover Details Modal ===== -->
+  <div id="discoverModal" class="overlay hidden">
+    <div class="detail-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">🔍 Discover 歷史與生活大發現</h3>
+        <button id="btnCloseDiscoverModal" class="btn btn-outline btn-sm" type="button">✕ 關閉</button>
+      </div>
+      <div id="discoverDetailList" class="detail-list"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. STATIC CURRICULUM DATA (Strictly matching HANDOVER.md)
+    ========================================================================= */
+    const CLASSES = ['3K', '3C', '4K', '4C', '5K', '5C', '6K', '6C', '其他'];
+
+    const BUILTIN_DISCOVERIES = [
+      { title: '🪙 影響兩千年的錢幣設計', body: '秦始皇統一的「圓形方孔半兩錢」，外圓內方的造型一直沿用到清朝末年，至今仍是吉祥如意的象徵！' },
+      { title: '🛣️ 兩千年前的高速公路', body: '秦朝以首都咸陽為中心修建「馳道」並推行「車同軌」，概念就像今天的標準公路網與高鐵軌距。' },
+      { title: '✍️ 「馬」字曾經有七種寫法', body: '戰國時期各國文字各異，幸好秦始皇統一使用小篆，我們今天才能跨地域讀懂同一套漢字。' },
+      { title: '📏 街市買菜唔怕呃秤', body: '秦始皇統一度量衡（尺、升、斤），為中國建立全國統一的計量標準，讓買賣更公平。' },
+      { title: '🧱 長城唔係由零開始起', body: '秦始皇並非從零興建萬里長城，而是將戰國時期秦、趙、燕三國原有的北方長城連接並加固。' },
+      { title: '⚖️ 歷史人物唔係非黑即白', body: '學歷史就像做偵探！同一項政策，在商人、讀書人和民工眼中，感受可以完全不同。' }
+    ];
+
+    const SAMPLE_CARDS = {
+      K: [
+        { text: '我知道中國歷史有成五千年，以前有好多唔同朝代。' },
+        { text: '我聽過《西遊記》嘅唐三藏，佢原型係唐朝嘅玄奘！' }
+      ],
+      W: [
+        { text: '點解秦始皇要規定全國馬車嘅車輪闊度都一樣？' },
+        { text: '焚書坑儒係咪所有書都燒晒？醫書有冇留低？' }
+      ],
+      L: [
+        { text: '我學會咗秦始皇好似硬幣有兩面，佢統一文字同錢幣好方便，但係焚書坑儒好殘酷。' },
+        { text: '如果我係當時嘅商人，我會多謝秦始皇統一貨幣同道路，做生意方便好多！' }
+      ],
+      D: [
+        { text: '我發現而家去街市買菜，大家用嘅斤同兩都係統一標準，唔怕買蝕！' },
+        { text: '我喺博物館見過古錢，原來外圓內方嘅設計係由秦朝開始沿用兩千幾年！' }
+      ]
+    };
+
+    const WELCOME_SCRIPT = {
+      audioFile: 'audio/welcome.mp3',
+      written: '各位同學好！朕就是中國第一位皇帝——秦始皇嬴政。今日邀請你做「歷史小法官」，一起穿越回秦朝，客觀看看朕的功與過！',
+      spoken: '各位同學好！朕就係中國第一位皇帝——秦始皇嬴政。今日邀請你做「歷史小法官」，一齊穿越返去秦朝，客觀睇下朕嘅功與過！'
+    };
+
+    const W_TOPICS = [
+      {
+        id: 'topic_1',
+        num: '活動 1',
+        title: '統一六國與「始皇帝」',
+        audioFile: 'audio/topic_1.mp3',
+        sceneTitle: '⚔️ 結束戰國七雄・創立「始皇帝」稱號',
+        sceneDesc: '戰國時期（秦、齊、楚、燕、韓、趙、魏）連年打仗兩百多年，百姓苦不堪言。秦王嬴政花十年逐一消滅六國，建立中國首個統一的中央集權國家「秦朝」，並自創「皇帝」稱號，自稱「始皇帝」。',
+        badges: ['🗺️ 戰國七雄混戰', '⏳ 十年統一六國', '👑 自創「始皇帝」'],
+        written: '以前戰國七雄打了兩百多年仗，百姓很痛苦。朕花了十年統一六國，覺得「王」不夠威風，便自創「皇帝」稱號，自稱「始皇帝」！',
+        spoken: '以前戰國七雄打足兩百幾年仗，百姓好慘。朕用咗十年統一六國，覺得「王」唔夠威風，所以自創「皇帝」稱號，自稱「始皇帝」！'
+      },
+      {
+        id: 'topic_2',
+        num: '活動 2',
+        title: '統一文字與貨幣',
+        audioFile: 'audio/topic_2.mp3',
+        sceneTitle: '✍️ 書同文（小篆）與 🪙 圓形方孔半兩錢',
+        sceneDesc: '戰國時各國寫法不同，「馬」字竟有七種寫法；錢幣更有刀幣、布幣、貝殼五花八門。秦始皇統一採用「小篆」（後發展成隸書）及「圓形方孔半兩錢」，影響中國兩千多年。',
+        badges: ['✍️ 小篆 ➔ 隸書', '🪙 廢刀幣布幣・用半兩錢', '🏛️ 沿用至清末'],
+        written: '戰國時期「馬」字有七種寫法，錢幣又有刀形又有貝殼。朕下令統一用「小篆」和「圓形方孔半兩錢」，從此全國溝通和做生意都方便多了！',
+        spoken: '戰國時期「馬」字有七種寫法，錢幣又有刀形又有貝殼。朕下令統一用「小篆」同「圓形方孔半兩錢」，從此全國溝通同做生意都方便晒！'
+      },
+      {
+        id: 'topic_3',
+        num: '活動 3',
+        title: '統一度量衡與車同軌',
+        audioFile: 'audio/topic_3.mp3',
+        sceneTitle: '📏 尺升斤標準器 與 🛣️ 車同軌、馳道',
+        sceneDesc: '統一長度（尺）、容量（升）、重量（斤）標準器，確保交易公平；規定全國馬車車輪間距相同（車同軌），並以咸陽為中心修建「馳道」，猶如古代高速公路網。',
+        badges: ['📏 尺・升・斤統一', '🛞 車同軌（相同輪距）', '🛣️ 咸陽馳道高速網'],
+        written: '以前各國的尺和秤標準不同，馬車輪距也不一樣。朕統一度量衡，還規定「車同軌」並修建「馳道」，就像古代的高速公路網一樣快！',
+        spoken: '以前各國嘅尺同秤都唔同標準，馬車輪距又唔一樣。朕統一度量衡，仲規定「車同軌」同起「馳道」，就好似古代嘅高速公路網咁快！'
+      },
+      {
+        id: 'topic_4',
+        num: '活動 4',
+        title: '修築萬里長城',
+        audioFile: 'audio/topic_4.mp3',
+        sceneTitle: '🧱 連接秦趙燕舊長城・抵禦北方匈奴',
+        sceneDesc: '北方游牧民族匈奴常騎快馬南下搶掠糧食。秦始皇下令將戰國時期秦、趙、燕三國的舊長城連接、延伸並加固，西起臨洮、東至遼東，保護中原農民安全。',
+        badges: ['🐎 抵禦北方匈奴', '🧱 連接秦・趙・燕舊城', '📍 西起臨洮・東至遼東'],
+        written: '北方匈奴經常騎馬南下搶奪糧食。朕把秦、趙、燕三國原有的舊長城連接加固，築成萬里長城，保護中原農民和百姓的安全！',
+        spoken: '北方匈奴經常騎馬南下搶糧食。朕將秦、趙、燕三國原本嘅舊長城連接加固，築成萬里長城，保護中原農民同百姓嘅安全！'
+      },
+      {
+        id: 'topic_5',
+        num: '活動 5',
+        title: '焚書坑儒與長生不老',
+        audioFile: 'audio/topic_5.mp3',
+        sceneTitle: '🔥 焚書坑儒 與 ⛵ 徐福出海求仙藥',
+        sceneDesc: '為壓制反對聲音，秦始皇燒毀民間《詩》《書》等諸子百家著作（僅留醫藥、占卜、種植與秦史），並在咸陽坑殺四百六十多名儒生方士；晚年害怕死亡，派徐福帶數千童男童女出海求長生不老藥，勞民傷財。',
+        badges: ['🔥 焚書（留醫卜農書）', '⚠️ 坑殺四百餘儒生', '⛵ 徐福出海勞民傷財'],
+        written: '朕想大家聽話，燒了民間百家典籍，還坑殺了四百多名儒生。晚年朕害怕死亡，派徐福出海尋找長生不老藥，結果勞民傷財，你怎麼看呢？',
+        spoken: '朕想大家聽話，燒咗民間百家典籍，仲坑殺四百幾個儒生。晚年朕好驚死，派徐福出海搵長生不老藥，結果勞民傷財，你點睇呢？'
+      },
+      {
+        id: 'topic_6',
+        num: '活動 6',
+        title: '孟姜女與歷史小法官',
+        audioFile: 'audio/topic_6.mp3',
+        sceneTitle: '⚖️ 孟姜女哭倒長城・硬幣的正反兩面',
+        sceneDesc: '《孟姜女哭倒長城》雖為民間傳說，卻深刻反映修長城背後繁重的「徭役」與百姓血淚。評價秦始皇沒有標準答案，試從「國家長遠發展」與「當時人民生活」兩面思考！',
+        badges: ['😢 孟姜女與繁重徭役', '🪙 硬幣正反兩面', '⚖️ 功大於過 vs 過大於功'],
+        written: '《孟姜女哭倒長城》雖是傳說，卻反映修長城徭役十分辛苦。朕像硬幣有兩面，你覺得朕是功大於過，還是過大於功呢？',
+        spoken: '《孟姜女哭倒長城》雖然係傳說，但反映咗修長城徭役好辛苦。朕好似硬幣有兩面，你覺得朕係功大於過，定係過大於功呢？'
+      }
+    ];
+
+    /* =========================================================================
+       2. APP STATE & STORAGE
+    ========================================================================= */
+    const state = {
+      selectedClass: localStorage.getItem('qsh_class') || '4K',
+      selectedSeat: localStorage.getItem('qsh_seat') || '01',
+      studentId: localStorage.getItem('qsh_student_id') || '',
+      currentStage: 'K',
+      activeDirCat: 'K',
+      activeWTopic: 'topic_1',
+      completedStages: JSON.parse(localStorage.getItem('qsh_completed') || '{}'),
+      discoveries: [...BUILTIN_DISCOVERIES],
+      teacherKwld: { K: [], W: [], L: [], D: [] },
+      stats: { total: 0, K: 0, W: 0, L: 0, D: 0 },
+      lastSpokenText: WELCOME_SCRIPT.spoken,
+      lastWrittenText: WELCOME_SCRIPT.written,
+      lastAudioFile: WELCOME_SCRIPT.audioFile,
+      tickerPaused: false,
+      historyK: JSON.parse(localStorage.getItem('qsh_hist_K') || '[]'),
+      historyL: JSON.parse(localStorage.getItem('qsh_hist_L') || '[]'),
+      historyD: JSON.parse(localStorage.getItem('qsh_hist_D') || '[]')
+    };
+
+    /* =========================================================================
+       3. CANVAS ANTI-JITTER LIP-SYNC & IDLE BREATHING/BLINK ENGINE
+    ========================================================================= */
+    const avatarCanvas = document.getElementById('avatarCanvas');
+    const ctx = avatarCanvas.getContext('2d');
+    const avatarAssets = {
+      closeImg: null,
+      openComposite: null,
+      blinkComposite: null,
+      ready: false
+    };
+    const mouthState = {
+      isSpeakingAudio: false,
+      mouthOpenRatio: 0,
+      synthPulseActive: false,
+      blinkActive: false,
+      nextBlinkTime: performance.now() + 2600
+    };
+
+    function loadAvatarAssets() {
+      const imgClose = new Image();
+      const imgOpen = new Image();
+      const imgBlink = new Image();
+      let loaded = 0;
+
+      function onDone() {
+        loaded++;
+        if (loaded < 3) return;
+        avatarAssets.closeImg = imgClose;
+
+        // Composite ONLY the mouth rectangle of avatar_open onto avatar_close (zero head/bg jitter)
+        const cOpen = document.createElement('canvas');
+        cOpen.width = 512; cOpen.height = 512;
+        const oCtx = cOpen.getContext('2d');
+        oCtx.drawImage(imgClose, 0, 0, 512, 512);
+        const mx = Math.round(512 * 0.38), my = Math.round(512 * 0.49), mw = Math.round(512 * 0.24), mh = Math.round(512 * 0.16);
+        oCtx.drawImage(imgOpen, mx, my, mw, mh, mx, my, mw, mh);
+        avatarAssets.openComposite = cOpen;
+
+        // Composite ONLY the eyes rectangle of avatar_blink onto avatar_close
+        const cBlink = document.createElement('canvas');
+        cBlink.width = 512; cBlink.height = 512;
+        const bCtx = cBlink.getContext('2d');
+        bCtx.drawImage(imgClose, 0, 0, 512, 512);
+        const ex = Math.round(512 * 0.35), ey = Math.round(512 * 0.35), ew = Math.round(512 * 0.30), eh = Math.round(512 * 0.14);
+        bCtx.drawImage(imgBlink, ex, ey, ew, eh, ex, ey, ew, eh);
+        avatarAssets.blinkComposite = cBlink;
+
+        avatarAssets.ready = true;
+      }
+
+      [imgClose, imgOpen, imgBlink].forEach(img => {
+        img.onload = onDone;
+        img.onerror = onDone;
+      });
+      imgClose.src = 'avatar_close.jpg';
+      imgOpen.src = 'avatar_open.jpg';
+      imgBlink.src = 'avatar_blink.jpg';
+    }
+
+    function renderAvatarLoop(now) {
+      if (avatarAssets.ready && avatarAssets.closeImg) {
+        ctx.clearRect(0, 0, 512, 512);
+
+        // Subtle idle breathing transform
+        const breath = Math.sin(now / 1150) * 0.005;
+        const scale = 1 + breath;
+        const offset = (512 - 512 * scale) / 2;
+
+        // Periodic natural blink when not speaking or occasionally while speaking
+        if (now > mouthState.nextBlinkTime) {
+          mouthState.blinkActive = true;
+          setTimeout(() => { mouthState.blinkActive = false; }, 140);
+          mouthState.nextBlinkTime = now + 2800 + Math.random() * 2400;
+        }
+
+        // Compute mouth open level only when audio is actually playing
+        let openAlpha = 0;
+        if (mouthState.isSpeakingAudio) {
+          if (audioEngine.analyser && audioEngine.timeData) {
+            audioEngine.analyser.getByteTimeDomainData(audioEngine.timeData);
+            let sumSq = 0;
+            for (let i = 0; i < audioEngine.timeData.length; i++) {
+              const v = (audioEngine.timeData[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / audioEngine.timeData.length);
+            const target = rms > 0.025 ? Math.min(1, (rms - 0.02) * 8.5) : 0;
+            mouthState.mouthOpenRatio = mouthState.mouthOpenRatio * 0.55 + target * 0.45;
+            openAlpha = mouthState.mouthOpenRatio;
+          } else if (mouthState.synthPulseActive) {
+            openAlpha = (Math.sin(now / 85) + 1) * 0.45;
+          }
+        } else {
+          mouthState.mouthOpenRatio = 0;
+        }
+
+        ctx.save();
+        ctx.translate(offset, offset);
+        ctx.scale(scale, scale);
+
+        const baseFrame = mouthState.blinkActive && avatarAssets.blinkComposite
+          ? avatarAssets.blinkComposite
+          : avatarAssets.closeImg;
+        ctx.drawImage(baseFrame, 0, 0, 512, 512);
+
+        if (openAlpha > 0.08 && avatarAssets.openComposite) {
+          ctx.globalAlpha = openAlpha;
+          ctx.drawImage(avatarAssets.openComposite, 0, 0, 512, 512);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(renderAvatarLoop);
+    }
+
+    /* =========================================================================
+       4. MOBILE-PROOF WEB AUDIO + CANTONESE.AI CHUNKED TTS + INDEXEDDB CACHE
+    ========================================================================= */
+    const audioEngine = {
+      ctx: null,
+      analyser: null,
+      timeData: null,
+      currentSource: null,
+      playToken: 0,
+      dbPromise: null
+    };
+
+    function openTtsDb() {
+      if (audioEngine.dbPromise) return audioEngine.dbPromise;
+      audioEngine.dbPromise = new Promise(resolve => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open('qsh_tts_cache_v1', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+      return audioEngine.dbPromise;
+    }
+
+    async function getCachedAudio(key) {
+      const db = await openTtsDb();
+      if (!db) return null;
+      return new Promise(resolve => {
+        const tx = db.transaction('audio', 'readonly');
+        const req = tx.objectStore('audio').get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function setCachedAudio(key, arrayBuffer) {
+      const db = await openTtsDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction('audio', 'readwrite');
+        tx.objectStore('audio').put(arrayBuffer, key);
+      } catch (_) {}
+    }
+
+    function unlockAudio() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioEngine.ctx) {
+        audioEngine.ctx = new AudioCtx();
+        audioEngine.analyser = audioEngine.ctx.createAnalyser();
+        audioEngine.analyser.fftSize = 256;
+        audioEngine.timeData = new Uint8Array(audioEngine.analyser.fftSize);
+      }
+      if (audioEngine.ctx.state === 'suspended') {
+        audioEngine.ctx.resume().catch(() => {});
+      }
+    }
+
+    function setAvatarSpeakingUI(speaking, label) {
+      mouthState.isSpeakingAudio = speaking;
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      dot.classList.toggle('speaking', speaking);
+      txt.textContent = label || (speaking ? '秦始皇說話中…' : '秦始皇待機中');
+    }
+
+    function stopAllAudio() {
+      audioEngine.playToken++;
+      if (audioEngine.currentSource) {
+        try { audioEngine.currentSource.stop(); } catch (_) {}
+        audioEngine.currentSource = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      mouthState.synthPulseActive = false;
+      setAvatarSpeakingUI(false, '秦始皇待機中');
+    }
+
+    function splitCantoneseChunks(text, maxLen = 35) {
+      const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+      const parts = cleaned.split(/(?<=[。！？；，、：!?,;])/);
+      const chunks = [];
+      let buf = '';
+      for (const p of parts) {
+        if ((buf + p).length <= maxLen) {
+          buf += p;
+        } else {
+          if (buf) chunks.push(buf.trim());
+          if (p.length <= maxLen) {
+            buf = p;
+          } else {
+            for (let i = 0; i < p.length; i += maxLen) {
+              chunks.push(p.slice(i, i + maxLen).trim());
+            }
+            buf = '';
+          }
+        }
+      }
+      if (buf.trim()) chunks.push(buf.trim());
+      return chunks.filter(Boolean);
+    }
+
+    async function fetchTtsChunk(chunkText) {
+      const cacheKey = 'cantonese_ai::' + chunkText;
+      const cached = await getCachedAudio(cacheKey);
+      if (cached && cached.byteLength > 200) return cached.slice(0);
+
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: chunkText })
+      });
+      if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength < 200) throw new Error('Empty TTS audio');
+      await setCachedAudio(cacheKey, buf.slice(0));
+      return buf;
+    }
+
+    async function playAudioBuffer(arrayBuffer, token) {
+      unlockAudio();
+      if (!audioEngine.ctx || token !== audioEngine.playToken) return false;
+      const decoded = await audioEngine.ctx.decodeAudioData(arrayBuffer.slice(0));
+      if (token !== audioEngine.playToken) return false;
+
+      return new Promise(resolve => {
+        const src = audioEngine.ctx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(audioEngine.analyser);
+        audioEngine.analyser.connect(audioEngine.ctx.destination);
+        audioEngine.currentSource = src;
+        setAvatarSpeakingUI(true, '秦始皇粵語講解中…');
+        src.onended = () => {
+          if (audioEngine.currentSource === src) audioEngine.currentSource = null;
+          resolve(true);
+        };
+        src.start(0);
+      });
+    }
+
+    function speakWithBrowserFallback(text, token) {
+      return new Promise(resolve => {
+        if (!('speechSynthesis' in window) || token !== audioEngine.playToken) {
+          return resolve();
+        }
+        document.getElementById('audioSourceTag').textContent = '瀏覽器粵語備援';
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        utter.rate = 0.98;
+        const voices = window.speechSynthesis.getVoices();
+        const hkVoice = voices.find(v => /zh[-_]HK/i.test(v.lang)) || voices.find(v => /cantonese|sin-ji|sinji/i.test(v.name));
+        if (hkVoice) utter.voice = hkVoice;
+        utter.onstart = () => {
+          if (token !== audioEngine.playToken) return;
+          mouthState.synthPulseActive = true;
+          setAvatarSpeakingUI(true, '秦始皇說話中…');
+        };
+        utter.onend = () => {
+          mouthState.synthPulseActive = false;
+          if (token === audioEngine.playToken) setAvatarSpeakingUI(false, '秦始皇待機中');
+          resolve();
+        };
+        utter.onerror = () => {
+          mouthState.synthPulseActive = false;
+          if (token === audioEngine.playToken) setAvatarSpeakingUI(false, '秦始皇待機中');
+          resolve();
+        };
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function speakAvatar(writtenText, spokenText, optionalAudioFile = null) {
+      stopAllAudio();
+      const token = audioEngine.playToken;
+      state.lastWrittenText = writtenText || spokenText;
+      state.lastSpokenText = spokenText || writtenText;
+      state.lastAudioFile = optionalAudioFile;
+
+      document.getElementById('avatarWrittenText').textContent = state.lastWrittenText;
+      setAvatarSpeakingUI(false, '語音準備中…');
+
+      // 1. Optional pre-recorded MP3 check (silent fallthrough to Cantonese.ai if not uploaded)
+      if (optionalAudioFile) {
+        try {
+          const r = await fetch(optionalAudioFile);
+          const ct = r.headers.get('content-type') || '';
+          if (r.ok && ct.includes('audio')) {
+            const buf = await r.arrayBuffer();
+            if (buf.byteLength > 1000) {
+              document.getElementById('audioSourceTag').textContent = '預錄粵語音檔';
+              await playAudioBuffer(buf, token);
+              if (token === audioEngine.playToken) setAvatarSpeakingUI(false, '秦始皇待機中');
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 2. Cantonese.ai Chunked TTS (<= 35 chars) with prefetching & IndexedDB cache
+      const chunks = splitCantoneseChunks(state.lastSpokenText, 35);
+      if (!chunks.length) {
+        setAvatarSpeakingUI(false, '秦始皇待機中');
+        return;
+      }
+
+      try {
+        document.getElementById('audioSourceTag').textContent = 'Cantonese.ai';
+        let nextPromise = fetchTtsChunk(chunks[0]);
+        for (let i = 0; i < chunks.length; i++) {
+          if (token !== audioEngine.playToken) return;
+          const currentBuf = await nextPromise;
+          if (i + 1 < chunks.length) {
+            nextPromise = fetchTtsChunk(chunks[i + 1]);
+          }
+          await playAudioBuffer(currentBuf, token);
+        }
+        if (token === audioEngine.playToken) setAvatarSpeakingUI(false, '秦始皇待機中');
+      } catch (err) {
+        if (token !== audioEngine.playToken) return;
+        await speakWithBrowserFallback(state.lastSpokenText, token);
+      }
+    }
+
+    /* =========================================================================
+       5. VOICE INPUT (Web Speech API zh-HK)
+    ========================================================================= */
+    function bindVoiceInput(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btn.title = '此瀏覽器不支援語音輸入';
+        btn.addEventListener('click', () => alert('你的瀏覽器暫不支援廣東話語音輸入，請直接打字或使用 Safari / Chrome。'));
+        return;
+      }
+      let recognition = null;
+      let isRec = false;
+
+      btn.addEventListener('click', () => {
+        unlockAudio();
+        if (isRec && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SR();
+        recognition.lang = 'zh-HK';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        isRec = true;
+        btn.classList.add('recording');
+        recognition.onresult = e => {
+          const transcript = e.results[0][0].transcript;
+          input.value = (input.value ? input.value + ' ' : '') + transcript;
+          input.focus();
+        };
+        recognition.onerror = () => {
+          isRec = false;
+          btn.classList.remove('recording');
+        };
+        recognition.onend = () => {
+          isRec = false;
+          btn.classList.remove('recording');
+        };
+        try { recognition.start(); } catch (_) {
+          isRec = false;
+          btn.classList.remove('recording');
+        }
+      });
+    }
+
+    /* =========================================================================
+       6. BACKEND API CALLS + OFFLINE FALLBACK
+    ========================================================================= */
+    function buildOfflineReply(stage, userText) {
+      const q = String(userText || '');
+      if (stage === 'K') {
+        return {
+          written_text: '很棒的課前分享！中國五千年歷史由傳說時代演變到各個朝代，記住《朝代歌》能幫我們看清歷史順序，準備好就進入 W 階段探索吧！',
+          spoken_text: '好犀利嘅課前分享！中國五千年歷史由傳說時代去到唔同朝代，記住《朝代歌》好有幫助，準備好就入 W 階段探索啦！',
+          topic_hint: 'K 喚醒舊知'
+        };
+      }
+      if (stage === 'L') {
+        return {
+          written_text: 'AI 歷史小評審讚賞你！你能客觀分析秦始皇像硬幣般的正反兩面，兼顧國家長遠發展與百姓生活，是一位稱職的歷史小法官！',
+          spoken_text: 'AI 歷史小評審要讚下你！你識得從正反兩面去分析秦始皇嘅功與過，考慮埋國家發展同百姓生活，真係一位稱職嘅歷史小法官！',
+          topic_hint: 'L 課後總結'
+        };
+      }
+      if (stage === 'D') {
+        return {
+          written_text: '太棒的生活歷史大發現！你的觀察已即時登上頂部 Discover 跑馬燈，原來秦朝的標準化智慧一直藏在我們身邊呢！',
+          spoken_text: '好精彩嘅生活歷史大發現！你嘅分享已經即時登上頂部 Discover 跑馬燈啦，原來秦朝嘅標準化智慧一直陪住我哋！',
+          topic_hint: 'D 生活發現'
+        };
+      }
+      // W Stage offline smart fallback
+      if (/好皇帝|壞皇帝|功|過|錯|殘暴/.test(q)) {
+        return {
+          written_text: '這題沒有標準答案！朕想反問你：如果從「國家長遠發展」和「當時人民生活」兩個角度看，你覺得朕哪一面影響更大呢？',
+          spoken_text: '呢題冇標準答案㗎！朕想反問你：如果從「國家長遠發展」同「當時人民生活」兩個角度去睇，你覺得朕邊一面影響大啲呢？',
+          topic_hint: '歷史小法官評價'
+        };
+      }
+      if (/馬車|車輪|車同軌|馳道|路/.test(q)) {
+        return {
+          written_text: '因為以前泥土路會壓出車輪溝，各國馬車輪距不同便寸步難行！推行「車同軌」和修建「馳道」後，軍隊與貨物運送都快得多。',
+          spoken_text: '因為以前泥土路會壓出車輪溝，各國馬車輪距唔同就卡住行唔到！統一「車同軌」同起「馳道」之後，運兵同運貨都快好多！',
+          topic_hint: '車同軌與馳道'
+        };
+      }
+      if (/焚書|坑儒|燒書|醫書/.test(q)) {
+        return {
+          written_text: '朕當年燒掉民間私藏的《詩》《書》等諸子百家著作，但保留了醫藥、占卜、種植等實用書與秦史；不過這確實嚴重摧殘了思想文化。',
+          spoken_text: '朕當年燒咗民間私藏嘅《詩》《書》同百家著作，不過醫藥、占卜、種植書同秦史係有留低嘅；但的確對文化造成好大傷害。',
+          topic_hint: '焚書坑儒'
+        };
+      }
+      if (/長城|孟姜女|匈奴/.test(q)) {
+        return {
+          written_text: '朕將秦、趙、燕舊長城連接加固以抵禦北方匈奴，但繁重徭役令百姓苦不堪言，《孟姜女哭倒長城》正是民間的血淚寫照。',
+          spoken_text: '朕將秦、趙、燕舊長城連接加固去擋住匈奴，不過繁重嘅徭役令百姓好辛苦，《孟姜女哭倒長城》正正反映咗佢哋嘅血淚。',
+          topic_hint: '萬里長城與孟姜女'
+        };
+      }
+      if (/字|小篆|隸書|錢|幣|半兩/.test(q)) {
+        return {
+          written_text: '朕下令全國統一用「小篆」（後發展成隸書）作標準字，並以「圓形方孔半兩錢」取代舊幣，令全國文化溝通與貿易方便得多！',
+          spoken_text: '朕下令全國統一用「小篆」做標準字，仲用「圓形方孔半兩錢」取代舊錢幣，從此全國溝通同做生意都方便晒！',
+          topic_hint: '統一文字與貨幣'
+        };
+      }
+      return {
+        written_text: '好問題！朕統一六國後推行文字、貨幣、度量衡、車同軌與修長城，但亦有焚書坑儒與求仙藥的過失。你想深入探討哪一項呢？',
+        spoken_text: '好問題！朕統一六國之後統一文字、錢幣、度量衡同車同軌，亦都有焚書坑儒同求長生不老藥嘅過失。你想深入傾邊一樣呢？',
+        topic_hint: '秦朝探究'
+      };
+    }
+
+    async function callChatApi(stage, message) {
+      const studentName = document.getElementById('studentName').value || state.studentId || '訪客';
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName,
+            kwldStage: stage,
+            message
+          })
+        });
+        if (!res.ok) throw new Error('API ' + res.status);
+        const data = await res.json();
+        if (!data || !data.written_text) throw new Error('Invalid JSON');
+        return data;
+      } catch (_) {
+        const fb = buildOfflineReply(stage, message);
+        // Best-effort log fallback
+        fetch('/api/log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName,
+            kwldStage: stage,
+            mode: '離線備援',
+            question: message,
+            answer: fb.written_text,
+            topic: fb.topic_hint
+          })
+        }).catch(() => {});
+        return fb;
+      }
+    }
+
+    async function logPresetClick(topicObj) {
+      const studentName = document.getElementById('studentName').value || state.studentId || '訪客';
+      fetch('/api/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentName,
+          kwldStage: 'W',
+          mode: 'W預設探究活動',
+          question: `點選活動：${topicObj.title}`,
+          answer: topicObj.written,
+          topic: topicObj.title
+        })
+      }).catch(() => {});
+    }
+
+    async function loadRecommendedAndStats() {
+      try {
+        const res = await fetch('/api/recommended');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.stats) {
+          state.stats = data.stats;
+          renderPraiseBar();
+        }
+        if (data.kwld) {
+          state.teacherKwld = {
+            K: Array.isArray(data.kwld.K) ? data.kwld.K : [],
+            W: Array.isArray(data.kwld.W) ? data.kwld.W : [],
+            L: Array.isArray(data.kwld.L) ? data.kwld.L : [],
+            D: Array.isArray(data.kwld.D) ? data.kwld.D : []
+          };
+          renderDirectoryList();
+        }
+        if (Array.isArray(data.discoveries) && data.discoveries.length) {
+          const teacherDs = data.discoveries.map(d => ({
+            title: `🌟 同學大發現`,
+            student: d.studentName || '',
+            body: d.question || d.text || ''
+          })).filter(d => d.body);
+          state.discoveries = [...teacherDs, ...BUILTIN_DISCOVERIES];
+          renderDiscoverTicker();
+        }
+      } catch (_) {
+        // Offline / local preview: keep defaults cleanly
+      }
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS
+    ========================================================================= */
+    function renderDiscoverTicker() {
+      const track = document.getElementById('tickerTrack');
+      const itemsHtml = state.discoveries.map((item, idx) => `
+        <span class="ticker-item" data-idx="${idx}">
+          ${item.student ? `<span class="student-tag">${escapeHtml(item.student)}</span>` : ''}
+          <strong>${escapeHtml(item.title)}</strong>：${escapeHtml(item.body)}
+        </span>
+      `).join('');
+      // Duplicate for seamless marquee loop
+      track.innerHTML = itemsHtml + itemsHtml;
+      track.querySelectorAll('.ticker-item').forEach(el => {
+        el.addEventListener('click', openDiscoverModal);
+      });
+    }
+
+    function openDiscoverModal() {
+      const list = document.getElementById('discoverDetailList');
+      list.innerHTML = state.discoveries.map(d => `
+        <div class="detail-item">
+          <strong>${d.student ? `[${escapeHtml(d.student)}] ` : ''}${escapeHtml(d.title)}</strong>
+          <p>${escapeHtml(d.body)}</p>
+        </div>
+      `).join('');
+      document.getElementById('discoverModal').classList.remove('hidden');
+    }
+
+    function renderPraiseBar() {
+      const s = state.stats;
+      document.getElementById('praiseTotalBadge').textContent = `全班累計 ${s.total || 0} 則提問／分享`;
+      document.getElementById('statK').textContent = s.K || 0;
+      document.getElementById('statW').textContent = s.W || 0;
+      document.getElementById('statL').textContent = s.L || 0;
+      document.getElementById('statD').textContent = s.D || 0;
+    }
+
+    function renderDirectoryList() {
+      const cat = state.activeDirCat;
+      const listEl = document.getElementById('dirList');
+      const teacherRows = state.teacherKwld[cat] || [];
+      const samples = SAMPLE_CARDS[cat] || [];
+
+      let html = '';
+      // Teacher-selected real student entries ABOVE the 2 purple built-in samples
+      teacherRows.forEach((row, idx) => {
+        const sid = row.studentName || '同學';
+        const txt = row.question || row.text || '';
+        html += `
+          <div class="dir-card" data-cat="${cat}" data-text="${escapeAttr(txt)}">
+            <div class="dir-card-head">
+              <span class="pill-student">⭐ 老師精選・${escapeHtml(sid)}</span>
+              <span style="color:var(--muted);">點擊跳轉 ${cat} 階段 ➔</span>
+            </div>
+            <div class="dir-card-text">${escapeHtml(txt)}</div>
+          </div>
+        `;
+      });
+
+      // Exactly 2 built-in purple sample cards (.is-sample) with 📌 範例 pill
+      samples.forEach(sample => {
+        html += `
+          <div class="dir-card is-sample" data-cat="${cat}" data-text="${escapeAttr(sample.text)}">
+            <div class="dir-card-head">
+              <span class="pill-sample">📌 範例</span>
+              <span style="color:var(--purple);font-weight:700;">點擊體驗 ${cat} 階段 ➔</span>
+            </div>
+            <div class="dir-card-text">${escapeHtml(sample.text)}</div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+      listEl.querySelectorAll('.dir-card').forEach(card => {
+        card.addEventListener('click', () => {
+          unlockAudio();
+          const targetCat = card.dataset.cat;
+          const cardText = card.dataset.text;
+          confirmLockedIdentity(false);
+          switchStage(targetCat);
+          if (targetCat === 'K') {
+            document.getElementById('inputK').value = cardText;
+            document.getElementById('inputK').focus();
+          } else if (targetCat === 'W') {
+            document.getElementById('inputW').value = cardText;
+            document.getElementById('inputW').focus();
+          } else if (targetCat === 'L') {
+            document.getElementById('inputL').value = cardText;
+            document.getElementById('inputL').focus();
+          } else if (targetCat === 'D') {
+            document.getElementById('inputD').value = cardText;
+            document.getElementById('inputD').focus();
+          }
+        });
+      });
+    }
+
+    function renderWTopics() {
+      const list = document.getElementById('wTopicList');
+      list.innerHTML = W_TOPICS.map(t => `
+        <button class="w-topic-btn ${t.id === state.activeWTopic ? 'active' : ''}" data-id="${t.id}" type="button">
+          <span class="t-num">${t.num}</span>
+          <span class="t-title">${t.title}</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('.w-topic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          state.activeWTopic = btn.dataset.id;
+          renderWTopics();
+          const topic = W_TOPICS.find(x => x.id === state.activeWTopic);
+          if (topic) {
+            renderWScene(topic);
+            appendWChat('ai', topic.written);
+            markStageCompleted('W');
+            logPresetClick(topic);
+            speakAvatar(topic.written, topic.spoken, topic.audioFile);
+          }
+        });
+      });
+
+      const activeObj = W_TOPICS.find(x => x.id === state.activeWTopic) || W_TOPICS[0];
+      renderWScene(activeObj);
+    }
+
+    function renderWScene(topic) {
+      const box = document.getElementById('wSceneBox');
+      box.innerHTML = `
+        <div class="scene-visual">
+          <h3>${topic.sceneTitle}</h3>
+          <p>${topic.sceneDesc}</p>
+          <div class="scene-badges">
+            ${topic.badges.map(b => `<span class="scene-chip">${b}</span>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;color:var(--muted);">🔊 點擊按鈕聽秦始皇親口講解此主題</span>
+          <button id="btnPlaySceneAudio" class="btn btn-gold btn-sm" type="button">▶ 聽秦始皇講解</button>
+        </div>
+      `;
+      document.getElementById('btnPlaySceneAudio').addEventListener('click', () => {
+        unlockAudio();
+        speakAvatar(topic.written, topic.spoken, topic.audioFile);
+      });
+    }
+
+    function appendWChat(role, text) {
+      const box = document.getElementById('wChatBox');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      const who = role === 'user' ? `🧑‍🎓 ${state.studentId || '我'}` : '👑 秦始皇';
+      div.innerHTML = `<div class="msg-meta">${escapeHtml(who)}</div>${escapeHtml(text)}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderHistoryList(containerId, items) {
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = '<div style="font-size:13px;color:var(--muted);">尚未有個人紀錄，快來提交第一則吧！</div>';
+        return;
+      }
+      el.innerHTML = items.map(it => `
+        <div class="history-item">
+          <div class="h-q">🧑‍🎓 ${escapeHtml(it.q)}</div>
+          <div class="h-a">👑 ${escapeHtml(it.a)}</div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       8. STAGE SWITCHING & LOCKED LOGIN LOGIC
+    ========================================================================= */
+    function switchStage(stage) {
+      state.currentStage = stage;
+      document.querySelectorAll('.stage-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.stage === stage);
+      });
+      document.querySelectorAll('.stage-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.dataset.stage === stage);
+      });
+
+      // Update role label per stage
+      const roleLabel = document.getElementById('avatarRoleLabel');
+      if (stage === 'L') roleLabel.textContent = '⚖️ AI 歷史小評審（秦始皇）';
+      else if (stage === 'D') roleLabel.textContent = '🔍 生活歷史導師（秦始皇）';
+      else roleLabel.textContent = '👑 秦始皇（嬴政）';
+    }
+
+    function markStageCompleted(stage) {
+      state.completedStages[stage] = true;
+      localStorage.setItem('qsh_completed', JSON.stringify(state.completedStages));
+      document.querySelectorAll('.stage-pill').forEach(p => {
+        p.classList.toggle('completed', !!state.completedStages[p.dataset.stage]);
+      });
+    }
+
+    function updateLockedPreview() {
+      const fullId = state.selectedClass + state.selectedSeat;
+      document.getElementById('lockedIdPreview').textContent = fullId;
+    }
+
+    function confirmLockedIdentity(playWelcome = true) {
+      const fullId = state.selectedClass + state.selectedSeat;
+      state.studentId = fullId;
+      localStorage.setItem('qsh_class', state.selectedClass);
+      localStorage.setItem('qsh_seat', state.selectedSeat);
+      localStorage.setItem('qsh_student_id', fullId);
+      document.getElementById('studentName').value = fullId;
+      document.getElementById('btnIdentitySwitcher').textContent = `👤 ${fullId} ▾`;
+      document.getElementById('introOverlay').classList.add('hidden');
+      document.getElementById('btnCloseIntroOnly').style.display = 'inline-flex';
+      if (playWelcome) {
+        speakAvatar(WELCOME_SCRIPT.written, WELCOME_SCRIPT.spoken, WELCOME_SCRIPT.audioFile);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/\n/g, ' ');
+    }
+
+    /* =========================================================================
+       9. EVENT HANDLERS & INITIALIZATION
+    ========================================================================= */
+    function init() {
+      loadAvatarAssets();
+      requestAnimationFrame(renderAvatarLoop);
+
+      // Populate Class Grid
+      const classGrid = document.getElementById('classGrid');
+      classGrid.innerHTML = CLASSES.map(c => `
+        <button class="class-btn ${c === state.selectedClass ? 'selected' : ''}" data-cls="${c}" type="button">${c}</button>
+      `).join('');
+      classGrid.querySelectorAll('.class-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          state.selectedClass = btn.dataset.cls;
+          classGrid.querySelectorAll('.class-btn').forEach(b => b.classList.toggle('selected', b.dataset.cls === state.selectedClass));
+          updateLockedPreview();
+        });
+      });
+
+      // Populate Seat Select 1-30
+      const seatSelect = document.getElementById('seatSelect');
+      let seatOpts = '';
+      for (let i = 1; i <= 30; i++) {
+        const val = String(i).padStart(2, '0');
+        seatOpts += `<option value="${val}" ${val === state.selectedSeat ? 'selected' : ''}>${i} 號 (${val})</option>`;
+      }
+      seatSelect.innerHTML = seatOpts;
+      seatSelect.addEventListener('change', () => {
+        state.selectedSeat = seatSelect.value;
+        updateLockedPreview();
+      });
+      updateLockedPreview();
+
+      // If already logged in previously, update header but still let user see intro or enter directly
+      if (state.studentId) {
+        document.getElementById('studentName').value = state.studentId;
+        document.getElementById('btnIdentitySwitcher').textContent = `👤 ${state.studentId} ▾`;
+        document.getElementById('btnCloseIntroOnly').style.display = 'inline-flex';
+      }
+
+      // Restore stage completion ticks
+      document.querySelectorAll('.stage-pill').forEach(p => {
+        p.classList.toggle('completed', !!state.completedStages[p.dataset.stage]);
+        p.addEventListener('click', () => {
+          unlockAudio();
+          switchStage(p.dataset.stage);
+        });
+      });
+
+      // Intro overlay buttons
+      document.getElementById('btnConfirmLogin').addEventListener('click', () => {
+        unlockAudio();
+        confirmLockedIdentity(true);
+      });
+      document.getElementById('btnCloseIntroOnly').addEventListener('click', () => {
+        document.getElementById('introOverlay').classList.add('hidden');
+      });
+      document.getElementById('btnOpenDirectory').addEventListener('click', () => {
+        unlockAudio();
+        loadRecommendedAndStats();
+        document.getElementById('introOverlay').classList.remove('hidden');
+      });
+      document.getElementById('btnIdentitySwitcher').addEventListener('click', () => {
+        unlockAudio();
+        document.getElementById('introOverlay').classList.remove('hidden');
+      });
+
+      // Directory category tabs
+      document.querySelectorAll('.dir-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.activeDirCat = tab.dataset.cat;
+          document.querySelectorAll('.dir-tab').forEach(t => t.classList.toggle('active', t.dataset.cat === state.activeDirCat));
+          renderDirectoryList();
+        });
+      });
+
+      // Discover ticker controls
+      document.getElementById('btnTickerPause').addEventListener('click', () => {
+        state.tickerPaused = !state.tickerPaused;
+        document.getElementById('tickerTrack').classList.toggle('paused', state.tickerPaused);
+        document.getElementById('btnTickerPause').textContent = state.tickerPaused ? '▶ 繼續' : '⏸ 暫停';
+      });
+      document.getElementById('btnTickerDetail').addEventListener('click', openDiscoverModal);
+      document.getElementById('btnCloseDiscoverModal').addEventListener('click', () => {
+        document.getElementById('discoverModal').classList.add('hidden');
+      });
+      document.getElementById('btnTickerHide').addEventListener('click', () => {
+        document.getElementById('discoverBar').classList.add('hidden');
+        document.getElementById('btnTickerRestore').classList.add('show');
+      });
+      document.getElementById('btnTickerRestore').addEventListener('click', () => {
+        document.getElementById('discoverBar').classList.remove('hidden');
+        document.getElementById('btnTickerRestore').classList.remove('show');
+      });
+
+      // Audio controls
+      document.getElementById('btnReplayAudio').addEventListener('click', () => {
+        unlockAudio();
+        speakAvatar(state.lastWrittenText, state.lastSpokenText, state.lastAudioFile);
+      });
+      document.getElementById('btnStopAudio').addEventListener('click', stopAllAudio);
+
+      // K Warmup mini-questions
+      document.querySelectorAll('.quiz-options').forEach(group => {
+        const qNum = group.dataset.q;
+        const fbEl = document.getElementById('quizFb' + qNum);
+        group.querySelectorAll('.quiz-opt').forEach(opt => {
+          opt.addEventListener('click', () => {
+            unlockAudio();
+            group.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+            if (opt.dataset.correct === 'true') {
+              opt.classList.add('correct');
+              fbEl.textContent = qNum === '1'
+                ? '✅ 答對了！朝代是強大家族統治國家的時期，像漢朝、唐朝、宋朝等。'
+                : '✅ 答對了！玄奘是唐朝高僧，鄭和是明朝大航海家！';
+            } else {
+              opt.classList.add('wrong');
+              fbEl.textContent = '💡 再試試看，想一想《朝代歌》和我們認識的古代名人！';
+            }
+          });
+        });
+      });
+
+      // K Check-in Submit
+      document.getElementById('btnSendK').addEventListener('click', async () => {
+        unlockAudio();
+        const inp = document.getElementById('inputK');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        const btn = document.getElementById('btnSendK');
+        btn.disabled = true;
+        const reply = await callChatApi('K', txt);
+        btn.disabled = false;
+        state.historyK.unshift({ q: txt, a: reply.written_text });
+        localStorage.setItem('qsh_hist_K', JSON.stringify(state.historyK.slice(0, 15)));
+        renderHistoryList('historyK', state.historyK);
+        markStageCompleted('K');
+        speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
+      });
+
+      // W Six-W chips & Q&A
+      document.querySelectorAll('#sixWChips .helper-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const inp = document.getElementById('inputW');
+          inp.value = chip.dataset.prefix;
+          inp.focus();
+        });
+      });
+      async function submitW() {
+        unlockAudio();
+        const inp = document.getElementById('inputW');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        appendWChat('user', txt);
+        const btn = document.getElementById('btnSendW');
+        btn.disabled = true;
+        const reply = await callChatApi('W', txt);
+        btn.disabled = false;
+        appendWChat('ai', reply.written_text);
+        markStageCompleted('W');
+        speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
+      }
+      document.getElementById('btnSendW').addEventListener('click', submitW);
+      document.getElementById('inputW').addEventListener('keydown', e => { if (e.key === 'Enter') submitW(); });
+
+      // L Role chips & Reflection Submit
+      document.querySelectorAll('#lRoleChips .helper-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const inp = document.getElementById('inputL');
+          inp.value = chip.dataset.text;
+          inp.focus();
+        });
+      });
+      document.getElementById('btnSendL').addEventListener('click', async () => {
+        unlockAudio();
+        const inp = document.getElementById('inputL');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        const btn = document.getElementById('btnSendL');
+        btn.disabled = true;
+        const reply = await callChatApi('L', txt);
+        btn.disabled = false;
+        state.historyL.unshift({ q: txt, a: reply.written_text });
+        localStorage.setItem('qsh_hist_L', JSON.stringify(state.historyL.slice(0, 20)));
+        renderHistoryList('historyL', state.historyL);
+        markStageCompleted('L');
+        speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
+      });
+
+      // D Idea chips & Live Marquee Submission
+      document.querySelectorAll('#dIdeaChips .helper-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const inp = document.getElementById('inputD');
+          inp.value = chip.dataset.text;
+          inp.focus();
+        });
+      });
+      document.getElementById('btnSendD').addEventListener('click', async () => {
+        unlockAudio();
+        const inp = document.getElementById('inputD');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        const btn = document.getElementById('btnSendD');
+        btn.disabled = true;
+
+        // Immediately add student D submission to top Discover marquee
+        state.discoveries.unshift({
+          title: '🌟 即時生活大發現',
+          student: state.studentId || '歷史小偵探',
+          body: txt
+        });
+        renderDiscoverTicker();
+
+        const reply = await callChatApi('D', txt);
+        btn.disabled = false;
+        state.historyD.unshift({ q: txt, a: reply.written_text });
+        localStorage.setItem('qsh_hist_D', JSON.stringify(state.historyD.slice(0, 20)));
+        renderHistoryList('historyD', state.historyD);
+        markStageCompleted('D');
+        speakAvatar(reply.written_text, reply.spoken_text || reply.written_text);
+      });
+
+      // Voice input bindings
+      bindVoiceInput('btnVoiceK', 'inputK');
+      bindVoiceInput('btnVoiceW', 'inputW');
+      bindVoiceInput('btnVoiceL', 'inputL');
+      bindVoiceInput('btnVoiceD', 'inputD');
+
+      // Initial renders
+      renderDiscoverTicker();
+      renderPraiseBar();
+      renderDirectoryList();
+      renderWTopics();
+      renderHistoryList('historyK', state.historyK);
+      renderHistoryList('historyL', state.historyL);
+      renderHistoryList('historyD', state.historyD);
+      loadRecommendedAndStats();
+    }
+
+    init();
+  </script>
+</body>
+</html>
