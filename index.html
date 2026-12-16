@@ -296,12 +296,12 @@
 
     /* ===== Main Workspace Layout ===== */
     .main-shell {
-      max-width: 1200px;
-      margin: 18px auto 44px;
+      max-width: min(1480px, 98vw);
+      margin: 16px auto 44px;
       padding: 0 14px;
       display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 18px;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
       align-items: start;
     }
     @media (max-width: 900px) {
@@ -902,7 +902,114 @@
       border: 1.5px solid var(--gold);
       border-radius: 12px;
       padding: 12px;
+      position: relative;
     }
+    .w-interactive.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #FDF6E4 0%, #F4E6C4 100%);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .w-interactive.is-fullscreen .map-stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .w-interactive.is-fullscreen .map-svg-box {
+      max-height: calc(100vh - 185px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .w-interactive.is-fullscreen #w1Svg {
+      max-height: calc(100vh - 190px);
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .w-interactive.is-fullscreen .pencil-wrap {
+      flex: 1;
+      min-height: 360px;
+    }
+    .w-interactive.is-fullscreen #maCanvas {
+      height: calc(100vh - 280px);
+      min-height: 360px;
+    }
+    .w-interactive.is-fullscreen .gw-layout {
+      flex: 1;
+      grid-template-columns: 1fr 330px;
+      min-height: 0;
+    }
+    .w-interactive.is-fullscreen .gw-viewport-wrap,
+    .w-interactive.is-fullscreen #gw3dMount {
+      height: calc(100vh - 110px);
+      min-height: 460px;
+    }
+    .w-interactive.is-fullscreen .storybook-frame {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      align-items: stretch;
+    }
+    .w-interactive.is-fullscreen .story-art-wrap {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: calc(100vh - 120px);
+      border-bottom: none;
+      border-right: 2.5px solid var(--gold);
+    }
+    .w-interactive.is-fullscreen .story-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+    }
+    .w-interactive.is-fullscreen .story-title { font-size: 24px; }
+    .w-interactive.is-fullscreen .story-text { font-size: 18px; line-height: 1.85; }
+    @media (max-width: 820px) {
+      .w-interactive.is-fullscreen .gw-layout,
+      .w-interactive.is-fullscreen .storybook-frame { grid-template-columns: 1fr; }
+      .w-interactive.is-fullscreen .gw-viewport-wrap,
+      .w-interactive.is-fullscreen #gw3dMount { height: 54vh; min-height: 320px; }
+      .w-interactive.is-fullscreen .story-art-wrap { min-height: 40vh; border-right: none; border-bottom: 2.5px solid var(--gold); }
+    }
+    .w-fs-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(184, 138, 52, 0.55);
+    }
+    .w-fs-title {
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 900;
+      color: #5C0D0D;
+    }
+    .btn-fs {
+      background: linear-gradient(135deg, #2B120F, #5C0D0D);
+      color: #FCE8A6;
+      border: 1.5px solid var(--gold);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-fs:hover { background: #7F1515; }
     .w-mod-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1050,12 +1157,15 @@
       border: 2px solid var(--gold);
       overflow: hidden;
       background: #22130F;
-      min-height: 295px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
       box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     }
     #gw3dMount {
       width: 100%;
-      height: 295px;
+      flex: 1;
+      min-height: 360px;
       display: block;
       touch-action: none;
       cursor: grab;
@@ -1095,11 +1205,13 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      gap: 8px;
       border-bottom: 1px dashed rgba(212, 164, 58, 0.35);
       padding-bottom: 5px;
       font-size: 13px;
     }
-    .gw-stat-row strong { font-size: 16.5px; color: #F0C964; font-family: var(--serif); }
+    .gw-stat-row span { white-space: nowrap; }
+    .gw-stat-row strong { font-size: 16px; color: #F0C964; font-family: var(--serif); white-space: nowrap; }
     .gw-progress-track {
       height: 8px;
       background: rgba(255,255,255,0.12);
@@ -3669,16 +3781,23 @@
       const onResize = () => {
         if (!mountEl || !alive) return;
         const w = mountEl.clientWidth || 460;
-        const h = mountEl.clientHeight || 295;
+        const h = mountEl.clientHeight || 360;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       };
       window.addEventListener('resize', onResize);
+      let ro = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(onResize);
+        ro.observe(mountEl);
+      }
+      requestAnimationFrame(onResize);
 
       w4CleanupFn = () => {
         alive = false;
         if (rafId) cancelAnimationFrame(rafId);
+        if (ro) ro.disconnect();
         window.removeEventListener('resize', onResize);
         stoneTex.dispose();
         roofTex.dispose();
@@ -3871,8 +3990,57 @@
       renderPage();
     }
 
+    let activeWFullscreen = false;
+
+    function attachFullscreenToggle(hostEl, topic) {
+      const box = hostEl.querySelector('.w-interactive');
+      if (!box) return;
+      if (activeWFullscreen) box.classList.add('is-fullscreen');
+
+      const bar = document.createElement('div');
+      bar.className = 'w-fs-toolbar';
+      bar.innerHTML = `
+        <span class="w-fs-title">${topic.num}・${topic.title}</span>
+        <button class="btn-fs" type="button">${activeWFullscreen ? '退出全螢幕（Esc）' : '全螢幕展開'}</button>
+      `;
+      box.insertBefore(bar, box.firstChild);
+
+      const fsBtn = bar.querySelector('.btn-fs');
+      function setFs(on) {
+        activeWFullscreen = !!on;
+        box.classList.toggle('is-fullscreen', activeWFullscreen);
+        document.body.style.overflow = activeWFullscreen ? 'hidden' : '';
+        fsBtn.textContent = activeWFullscreen ? '退出全螢幕（Esc）' : '全螢幕展開';
+        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+      }
+
+      fsBtn.addEventListener('click', () => setFs(!activeWFullscreen));
+      // Re-attach if storybook / converter re-renders its innerHTML
+      const mo = new MutationObserver(() => {
+        const inner = hostEl.querySelector('.w-interactive');
+        if (inner && !inner.querySelector('.w-fs-toolbar')) {
+          mo.disconnect();
+          attachFullscreenToggle(hostEl, topic);
+        }
+      });
+      mo.observe(hostEl, { childList: true });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && activeWFullscreen) {
+        activeWFullscreen = false;
+        document.querySelectorAll('.w-interactive.is-fullscreen').forEach(el => el.classList.remove('is-fullscreen'));
+        document.body.style.overflow = '';
+        document.querySelectorAll('.btn-fs').forEach(b => { b.textContent = '全螢幕展開'; });
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+
     function renderWScene(topic) {
       cleanupWModules();
+      activeWFullscreen = false;
+      document.body.style.overflow = '';
       const box = document.getElementById('wSceneBox');
       box.innerHTML = `
         <div class="scene-visual">
@@ -3895,6 +4063,8 @@
       else if (topic.id === 'topic_3') mountW3Converter(host);
       else if (topic.id === 'topic_4') mountW4GreatWall(host);
       else if (topic.id === 'topic_5' || topic.id === 'topic_6') mountStorybook(host, topic.id);
+
+      attachFullscreenToggle(host, topic);
 
       document.getElementById('btnPlaySceneAudio').addEventListener('click', () => {
         unlockAudio();
